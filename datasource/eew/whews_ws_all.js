@@ -59,6 +59,10 @@ function eew_onsuccess(str_response){
         case "jma_eew":
             converted.startAt=fmt_to_msts(original.shockTime+" UTC+9");
             break;
+        case "cea-pr":
+            converted.startAt=fmt_to_msts(original.shockTime+" UTC+8");
+            converted.epicenter="["+original.province+"]"+original.placeName;
+            break;
         default:
             converted.startAt=fmt_to_msts(original.shockTime+" UTC+8");
             break;
