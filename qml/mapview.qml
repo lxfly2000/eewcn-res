@@ -15,6 +15,7 @@ Item {
     //Windows, MacOS, Linux, Android, iOS
     property string runningOS: "Unknown"
     property string emptyGeoJson: '{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[]}}]}'
+    property string rootUrl: "https://lxfly2000.github.io/eewcn-res"
 
     Map {
         id: mapView
@@ -1184,7 +1185,7 @@ Item {
 
     //{"items": [{"data_type_name": "KiK-net", "sitecode": "ABSH01", "sitename_j": "\u96c4\u6b66", "prefname": "\u5317\u6d77\u9053", "note": "", "sitename_e": "OMU", "lat_jgd": "44.5276", "lon_jgd": "142.8444", "elevation": "105", "depth": "100", "loggertype_name": "KiK-net18"},...]}
     //经纬度单位为度，高程和深度单位为米
-    property string niedStationPubUrl: "https://lxfly2000.github.io/eewcn-res/qml/stationdata/nied.json"
+    property string niedStationPubUrl: rootUrl+"/qml/stationdata/nied.json"
     //{"siteConfigId":"20260123000000","items":[[35.3,136.8],...],"copyright":["National Research Institute for Earth Science and Disaster Resilience","LY Corporation"],"version":"1.0"}
     property string yahooStationListUrl: "https://weather-kyoshin.east.edge.storage-yahoo.jp/SiteList/sitelist.json"
     //{"realTimeData":{"dataTime":"2026-04-18T21:03:34+09:00","siteConfigId":"20260123000000","intensity":"..."},"psWave":null,"hypoInfo":null,"estShindo":null,"copyright":["National Research Institute for Earth Science and Disaster Resilience","LY Corporation"],"version":"2.0"}

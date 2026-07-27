@@ -18,6 +18,7 @@ Item {
     //Windows, MacOS, Linux, Android, iOS
     property string runningOS: "Unknown"
     property string emptyGeoJson: '{"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"MultiPolygon","coordinates":[]}}]}'
+    property string rootUrl: "https://lxfly2000.github.io/eewcn-res"
 
     Map {
         id: mapView
@@ -1067,7 +1068,7 @@ Item {
 
     Loader {
         id: japanTsunamiGeoLoader
-        source: "JapanTsunamiGeo.qml"
+        source: rootUrl.indexOf("gitee")===-1?"JapanTsunamiGeo.qml":"JapanTsunamiGeo_ASCII.qml"
     }
 
     function getJapanTsunamiGeoObject(){
@@ -1511,7 +1512,7 @@ Item {
 
     //{"items": [{"data_type_name": "KiK-net", "sitecode": "ABSH01", "sitename_j": "\u96c4\u6b66", "prefname": "\u5317\u6d77\u9053", "note": "", "sitename_e": "OMU", "lat_jgd": "44.5276", "lon_jgd": "142.8444", "elevation": "105", "depth": "100", "loggertype_name": "KiK-net18"},...]}
     //经纬度单位为度，高程和深度单位为米
-    property string niedStationPubUrl: "https://lxfly2000.github.io/eewcn-res/qml/stationdata/nied.json"
+    property string niedStationPubUrl: rootUrl+"/qml/stationdata/nied.json"
     //{"siteConfigId":"20260123000000","items":[[35.3,136.8],...],"copyright":["National Research Institute for Earth Science and Disaster Resilience","LY Corporation"],"version":"1.0"}
     property string yahooStationListUrl: "https://weather-kyoshin.east.edge.storage-yahoo.jp/SiteList/sitelist.json"
     //{"realTimeData":{"dataTime":"2026-04-18T21:03:34+09:00","siteConfigId":"20260123000000","intensity":"..."},"psWave":null,"hypoInfo":null,"estShindo":null,"copyright":["National Research Institute for Earth Science and Disaster Resilience","LY Corporation"],"version":"2.0"}
@@ -2595,7 +2596,7 @@ Item {
         xhr.onreadystatechange=function(){
             if(xhr.readyState===4&&xhr.status===200){
                 if(isBuiltIn){
-                    maplibreStyle.value="https://lxfly2000.github.io/eewcn-res/qml/mapbox-style.json";
+                    maplibreStyle.value=rootUrl+"/qml/mapbox-style.json";
                     showWarningCenter(false,"");
                 }else{
                     var a=mapboxStyleUrl.substr(mapboxStyleUrl.indexOf("?access_token=")+14);
@@ -2608,11 +2609,11 @@ Item {
                     styleJson.glyphs="https://api.mapbox.com/fonts/v1/"+styleJson.glyphs.substr(styleJson.glyphs.indexOf("/fonts/")+7)+"?access_token="+a;
                     //maplibreStyle.value="data:application/json,"+JSON.stringify(styleJson);//TODO：注意这里这样做没有效果，需要修正
                     mapboxStyleJson=JSON.stringify(styleJson);
-                    maplibreStyle.value="https://lxfly2000.github.io/eewcn-res/qml/kanameishi-style.json";
+                    maplibreStyle.value=rootUrl+"/qml/kanameishi-style.json";
                     showWarningCenter(true,"不支持mapbox://链接。\nmapbox:// URL is not supported.\nmapbox:// URLは使用できません。");
                 }
             }else{
-                maplibreStyle.value="https://lxfly2000.github.io/eewcn-res/qml/kanameishi-style.json";
+                maplibreStyle.value=rootUrl+"/qml/kanameishi-style.json";
                 if(isBuiltIn){
                     showWarningCenter(false,"");
                     /*showWarningCenter(true,"程序内置的Mapbox Token暂时不可用，\n请更换Token.\n"+

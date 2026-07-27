@@ -6,10 +6,11 @@
 * <strike><a href="https://www.fjdzj.gov.cn">福建省地震局</a></strike>
 * [Yahoo天气 实时震度](https://typhoon.yahoo.co.jp/weather/jp/earthquake/kyoshin/)
 * [Wolfx](https://api.wolfx.jp)
-* [FAN Studio](https://api.fanstudio.tech/)
+* [WHEWS API](https://api.beecld.com/)
 * [Project BS JMAEEW API](https://telegram-cf.projectbs.cn)
 * [EQSC](https://equake.top)
 * [P2PQuake 気象庁 地震情報・津波予報 JSON API](https://www.p2pquake.net/develop/json_api_v2)
+* [FSSN](https://api.fanstudio.tech/)
 
 # 参考
 * 烈度颜色：[CEIV](https://lxfly2000.github.io/eewcn-res/link.htm?key=CEIV)
