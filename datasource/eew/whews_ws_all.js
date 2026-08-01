@@ -58,6 +58,24 @@ function eew_onsuccess(str_response){
         switch(json.source){
         case "jma_eew":
             converted.startAt=fmt_to_msts(original.shockTime+" UTC+9");
+            if(original.infoTypeName==="警報"){
+                converted.epicenter="<font color=\"red\">"+converted.epicenter+"</font>";
+            }
+            if(original.final){
+                converted.epicenter+="(最終報)";
+            }
+            if(original.cancel){
+                converted.epicenter+="(取消)";
+            }
+            break;
+        case "cwa_eew":
+            converted.startAt=fmt_to_msts(original.shockTime+" UTC+8");
+            if(original.final){
+                converted.epicenter+="(最終報)";
+            }
+            if(original.cancel){
+                converted.epicenter+="(取消)";
+            }
             break;
         case "cea-pr":
             converted.startAt=fmt_to_msts(original.shockTime+" UTC+8");
