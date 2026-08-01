@@ -2613,12 +2613,13 @@ Item {
                     showWarningCenter(true,"不支持mapbox://链接。\nmapbox:// URL is not supported.\nmapbox:// URLは使用できません。");
                 }
             }else{
-                maplibreStyle.value=rootUrl+"/qml/kanameishi-style.json";
+                if(xhr.status===401||xhr.status===403){
+                    maplibreStyle.value=rootUrl+"/qml/kanameishi-style.json";
+                }
                 if(isBuiltIn){
-                    showWarningCenter(false,"");
-                    /*showWarningCenter(true,"程序内置的Mapbox Token暂时不可用，\n请更换Token.\n"+
+                    showWarningCenter(true,"程序内置的Mapbox Token暂时不可用，\n请更换Token.\n"+
                         "The built-in Mapbox token is currently unavailable,\nplease use another token.\n"+
-                        "ご使用中の内蔵Mapbox Tokenは現在利用できません。\n別のTokenに交換してください。");*/
+                        "ご使用中の内蔵Mapbox Tokenは現在利用できません。\n別のTokenに交換してください。");
                 }else{
                     showWarningCenter(true,"无法获取地图样式。\n"+
                         "Cannot get map style.\n"+
