@@ -66,7 +66,7 @@ function station_onsuccess(num_index,str_response){
         }
     }
     for(var i=0;i<seis_data.length;i++){
-        if(fmt_to_msts(seis_data[i].update_at+" UTC+8")+30000<Date.now()){
+        if(fmt_to_msts(seis_data[i].update_at+" UTC+8")+10000<Date.now()){
             seis_data[i].PGA=0;
             seis_data[i].PGV=0;
             seis_data[i].PGD=0;
@@ -75,7 +75,7 @@ function station_onsuccess(num_index,str_response){
     }
     var jsonArray=[];
     for(i=0;i<seis_data.length;i++){
-        jsonArray.push({name:seis_data[i].region,//测站名或位置等信息
+        jsonArray.push({name:(seis_data[i].High_Precision?"":"*")+(seis_data[i].region||"UUID_"+seis_data[i].type.substr(0,4)),//测站名或位置等信息
             longitude:seis_data[i].longitude,//测站经度
             latitude:seis_data[i].latitude,//测站纬度
             height:0.0,//测站高度（米）
