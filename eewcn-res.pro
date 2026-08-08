@@ -1,6 +1,7 @@
 DISTFILES += \
     qml/TravelTime.qml \
     qml/mapview-maplibre.qml \
+    qml/mapview-worker.mjs \
     qml/mapview.qml \
     qml/rectanglehead.qml \
     qml/rectanglehead_original.qml \

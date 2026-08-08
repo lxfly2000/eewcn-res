@@ -852,7 +852,7 @@ Item {
         return shindo;
     }
 
-    Row{
+    Column{
         anchors.right: parent.right
         anchors.top: parent.top
         anchors.rightMargin: 8
@@ -860,167 +860,454 @@ Item {
         transformOrigin: Item.TopRight
         scale: getWindowZoom()
         spacing: 2
-        Text {
-            text: qsTr("NIED Max Shindo")
-            visible: checkShowNiedStations.checked
-            font.bold: true
-            font.family: textEEWTime.font.family
-            font.pixelSize: 14
-            color: "white"
-            style: Text.Outline
-            anchors.verticalCenter: buttonMenu.verticalCenter
-        }
-        Rectangle{
-            id: rcMaxShindoIndicator
-            property var maxShindo: -1
-            visible: checkShowNiedStations.checked
-            width: 30
-            height: 20
-            color: getYahooStationColor(maxShindo)
+        Row{
+            anchors.right: parent.right
+            spacing: 2
             Text {
-                text: yahooStationShindoStr[parent.maxShindo]
+                text: qsTr("NIED Max Shindo")
+                visible: checkShowNiedStations.checked
                 font.bold: true
                 font.family: textEEWTime.font.family
                 font.pixelSize: 14
-                color: getYahooStationTextColor(parent.maxShindo)
-                anchors.centerIn: parent
+                color: "white"
+                style: Text.Outline
+                anchors.verticalCenter: buttonMenu.verticalCenter
             }
-        }
-        Button{
-            id: buttonMenu
-            width: 20
-            height: 20
-            background: Rectangle{
-                anchors.fill: parent
-                color: "transparent"
-                border.color: "white"
-                border.width: 2
-                radius: 2
-                Image{
+            Rectangle{
+                id: rcMaxShindoIndicator
+                property var maxShindo: -1
+                visible: checkShowNiedStations.checked
+                width: 30
+                height: 20
+                color: getYahooStationColor(maxShindo)
+                Text {
+                    text: yahooStationShindoStr[parent.maxShindo]
+                    font.bold: true
+                    font.family: textEEWTime.font.family
+                    font.pixelSize: 14
+                    color: getYahooStationTextColor(parent.maxShindo)
+                    anchors.centerIn: parent
+                }
+            }
+            Button{
+                id: buttonMenu
+                width: 20
+                height: 20
+                background: Rectangle{
                     anchors.fill: parent
-                    source: 'menubtn.svg'
-                    mipmap: true
+                    color: "transparent"
+                    border.color: "white"
+                    border.width: 2
+                    radius: 2
+                    Image{
+                        anchors.fill: parent
+                        source: 'menubtn.svg'
+                        mipmap: true
+                    }
+                }
+                onClicked: mapviewMenu.popup()
+            }
+            Menu{
+                id: mapviewMenu
+                width: 300
+                MenuItem{
+                    id: checkLockView
+                    checkable: true
+                    checked: false
+                    text: qsTr("&Lock View")
+                    ToolTip.delay: 1000
+                    ToolTip.timeout: 10000
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Prevent the program from getting stuck.")
+                    Settings{
+                        property alias lockView: checkLockView.checked
+                    }
+                }
+                MenuItem{
+                    id: checkNoAnimation
+                    checkable: true
+                    checked: false
+                    text: qsTr("&No Animation")
+                    ToolTip.delay: 1000
+                    ToolTip.timeout: 10000
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("May relieve the program getting stuck.")
+                    Settings{
+                        property alias noAnimation: checkNoAnimation.checked
+                    }
+                }
+                MenuItem{
+                    id: checkOldEewHead
+                    checkable: true
+                    checked: false
+                    text: qsTr("&Old EEW Head")
+                    Settings{
+                        property alias oldEewHead: checkOldEewHead.checked
+                    }
+                }
+                MenuItem{
+                    id: checkShowNiedStations
+                    checkable: true
+                    checked: true
+                    text: qsTr("Show &NIED Stations")
+                    Settings{
+                        property alias showNiedStations: checkShowNiedStations.checked
+                    }
+                    onClicked: {
+                        if(checkShowNiedStations.checked){
+                            initNiedStation();
+                        }else{
+                            releaseNiedStation();
+                        }
+                    }
+                }
+                MenuItem{
+                    id: checkShowNiedCounter
+                    checkable: true
+                    checked: true
+                    text: qsTr("Show NIED &Counter")
+                    Settings{
+                        property alias showNiedCounter: checkShowNiedCounter.checked
+                    }
+                }
+                MenuItem{
+                    id: checkShowNiedFlowCanvas
+                    checkable: true
+                    checked: true
+                    text: qsTr("Show NIED Intensity &Flow")
+                    Settings{
+                        property alias showNiedIntensityFlow: checkShowNiedFlowCanvas.checked
+                    }
+                }
+                MenuItem{
+                    id: checkEstimateEpicenter
+                    checkable: true
+                    checked: true
+                    enabled: checkShowNiedStations.checked
+                    text: qsTr("&Estimate Epicenter")
+                    ToolTip.delay: 1000
+                    ToolTip.timeout: 10000
+                    ToolTip.visible: hovered
+                    ToolTip.text: qsTr("Low precision.")
+                    Settings{
+                        property alias estimateShindo: checkEstimateEpicenter.checked
+                    }
+                }
+                MenuItem{
+                    text: qsTr("NIED Station &Playback")
+                    onClicked: rcNIEDPlayback.visible=true
+                    enabled: checkShowNiedStations.checked
+                }
+                MenuItem{
+                    text: qsTr("&Help")
+                    onClicked: Qt.openUrlExternally("https://lxfly2000.github.io/eewcn-res/link.htm?key=EEWCNHelp")
                 }
             }
-            onClicked: mapviewMenu.popup()
-        }
-        Menu{
-            id: mapviewMenu
-            width: 300
-            MenuItem{
-                id: checkLockView
-                checkable: true
-                checked: false
-                text: qsTr("&Lock View")
-                ToolTip.delay: 1000
-                ToolTip.timeout: 10000
-                ToolTip.visible: hovered
-                ToolTip.text: qsTr("Prevent the program from getting stuck.")
-                Settings{
-                    property alias lockView: checkLockView.checked
+            Rectangle{
+                id:rectWarnInfo
+                width: columnWarnInfo.width
+                height: columnWarnInfo.height
+                gradient: Gradient {
+                        GradientStop { position: 0.0; color: "#FF1240AB" }
+                        GradientStop { position: 1.0; color: "#6D6C8CD5" }
+                    }
+                Column{
+                    id:columnWarnInfo
+                    leftPadding: 20
+                    rightPadding: 20
+                    topPadding: 8
+                    bottomPadding: 8
+                    Text {
+                        id: textWarnInfoTitle
+                        text: "WarnInfo"
+                        font.pixelSize: 48
+                        font.bold: true
+                        color: "yellow"
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
+                    Text {
+                        id: textWarnInfoContent
+                        text: "Details"
+                        font.pixelSize: 24
+                        font.bold: true
+                        color: "yellow"
+                        anchors.horizontalCenter: parent.horizontalCenter
+                    }
                 }
-            }
-            MenuItem{
-                id: checkNoAnimation
-                checkable: true
-                checked: false
-                text: qsTr("&No Animation")
-                ToolTip.delay: 1000
-                ToolTip.timeout: 10000
-                ToolTip.visible: hovered
-                ToolTip.text: qsTr("May relieve the program getting stuck.")
-                Settings{
-                    property alias noAnimation: checkNoAnimation.checked
-                }
-            }
-            MenuItem{
-                id: checkOldEewHead
-                checkable: true
-                checked: false
-                text: qsTr("&Old EEW Head")
-                Settings{
-                    property alias oldEewHead: checkOldEewHead.checked
-                }
-            }
-            MenuItem{
-                id: checkShowNiedStations
-                checkable: true
-                checked: true
-                text: qsTr("Show &NIED Stations")
-                Settings{
-                    property alias showNiedStations: checkShowNiedStations.checked
-                }
-                onClicked: {
-                    if(checkShowNiedStations.checked){
-                        initNiedStation();
-                    }else{
-                        releaseNiedStation();
+                MouseArea{
+                    anchors.fill: parent
+                    onClicked: {
+                        Qt.openUrlExternally("https://lxfly2000.github.io/eewcn-res/link.htm?key=WarningHelp");
+                        parent.visible=false;
                     }
                 }
             }
-            MenuItem{
-                id: checkEstimateEpicenter
-                checkable: true
-                checked: true
-                enabled: checkShowNiedStations.checked
-                text: qsTr("&Estimate Epicenter")
-                ToolTip.delay: 1000
-                ToolTip.timeout: 10000
-                ToolTip.visible: hovered
-                ToolTip.text: qsTr("Low precision.")
-                Settings{
-                    property alias estimateShindo: checkEstimateEpicenter.checked
+        }
+        Row{
+            anchors.right: parent.right
+            spacing: 2
+            Grid{
+                id: gridNiedCounter
+                visible: checkShowNiedStations.checked&&checkShowNiedCounter.checked
+                columns: 2
+                spacing: 2
+                horizontalItemAlignment: Grid.AlignRight
+                verticalItemAlignment: Grid.AlignVCenter
+                Rectangle{
+                    color:getYahooStationColor(12)
+                    width: rectNiedCounterNoShake.width
+                    height: rectNiedCounterNoShake.height
+                    radius: rectNiedCounterNoShake.radius
+                }
+                Rectangle{
+                    width: 50
+                    height: niedStrongShakeCount.height
+                    color: niedStrongShakeCount.text>(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))/500?getYahooStationColor(12):"transparent"
+                    Text {
+                        id: niedStrongShakeCount
+                        anchors.centerIn: parent
+                        width: parent.width
+                        horizontalAlignment: Text.AlignRight
+                        text: "---"
+                        font.bold: true
+                        font.family: textEEWTime.font.family
+                        font.pixelSize: 14
+                        color: "white"
+                        style: Text.Outline
+                    }
+                }
+                Rectangle{
+                    color:getYahooStationColor(8)
+                    width: rectNiedCounterNoShake.width
+                    height: rectNiedCounterNoShake.height
+                    radius: rectNiedCounterNoShake.radius
+                }
+                Rectangle{
+                    width: 50
+                    height: niedMidShakeCount.height
+                    color: niedMidShakeCount.text>(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))/200?getYahooStationColor(8):"transparent"
+                    Text {
+                        id: niedMidShakeCount
+                        anchors.centerIn: parent
+                        width: parent.width
+                        horizontalAlignment: Text.AlignRight
+                        text: "---"
+                        font.bold: true
+                        font.family: textEEWTime.font.family
+                        font.pixelSize: 14
+                        color: "white"
+                        style: Text.Outline
+                    }
+                }
+                Rectangle{
+                    color:getYahooStationColor(6)
+                    width: rectNiedCounterNoShake.width
+                    height: rectNiedCounterNoShake.height
+                    radius: rectNiedCounterNoShake.radius
+                }
+                Rectangle{
+                    width: 50
+                    height: niedWeakShakeCount.height
+                    color: niedWeakShakeCount.text>(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))/100?getYahooStationColor(6):"transparent"
+                    Text {
+                        id: niedWeakShakeCount
+                        anchors.centerIn: parent
+                        width: parent.width
+                        horizontalAlignment: Text.AlignRight
+                        text: "---"
+                        font.bold: true
+                        font.family: textEEWTime.font.family
+                        font.pixelSize: 14
+                        color: "white"
+                        style: Text.Outline
+                    }
+                }
+                Rectangle{
+                    id: rectNiedCounterNoShake
+                    color:getYahooStationColor(0)
+                    width: 10
+                    height: width
+                    radius: width/2
+                }
+                Rectangle{
+                    width: 50
+                    height: niedNoShakeCount.height
+                    color: niedNoShakeCount.text<(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))*99/100?getYahooStationColor(0):"transparent"
+                    Text {
+                        id: niedNoShakeCount
+                        anchors.centerIn: parent
+                        width: parent.width
+                        horizontalAlignment: Text.AlignRight
+                        text: "---"
+                        font.bold: true
+                        font.family: textEEWTime.font.family
+                        font.pixelSize: 14
+                        color: "white"
+                        style: Text.Outline
+                    }
+                }
+                Rectangle{
+                    id: rectNiedCounterOther
+                    color:getYahooStationColor(-1)
+                    width: 10
+                    height: width
+                    radius: width/2
+                }
+                Rectangle{
+                    visible: false//仅为存储异常站数量用
+                    width: 50
+                    height: niedOtherShakeCount.height
+                    color: "transparent"
+                    Text {
+                        id: niedOtherShakeCount
+                        anchors.centerIn: parent
+                        width: parent.width
+                        horizontalAlignment: Text.AlignRight
+                        text: "---"
+                        font.bold: true
+                        font.family: textEEWTime.font.family
+                        font.pixelSize: 14
+                        color: "white"
+                        style: Text.Outline
+                    }
                 }
             }
-            MenuItem{
-                text: qsTr("NIED Station &Playback")
-                onClicked: rcNIEDPlayback.visible=true
-                enabled: checkShowNiedStations.checked
+            Rectangle{
+                //通过Repeater生成的对象需要用<id>.children[i]访问
+                id:hiddenNiedFlowCanvasList
+                visible: false
+                Repeater{
+                    model: 21
+                    Canvas{
+                        width: 100
+                        height: 80
+                        property var imgData: null
+                        property var isNewData: false
+                        renderTarget: Canvas.FramebufferObject
+                        renderStrategy: Canvas.Threaded
+                        onPaint: {
+                            var ctx = getContext("2d");
+                            ctx.fillStyle=getYahooStationColor(index);
+                            var dx = Math.max(1,width/yahooStationRealtimeDataMaxLength);//必须至少1像素，否则会因小数四舍五入造成图像不移动的情况（dx看起来=0）
+                            ctx.clearRect(0,0,width,height);
+                            if(imgData){
+                                ctx.drawImage(imgData,-dx,0);
+                            }
+                            for(var iStation=0;iStation<yahooStationRealtimeData.length;iStation++){
+                                var stationData=yahooStationRealtimeData[stationIndexSortByLatitude[iStation]];
+                                if(index===stationData[stationData.length-1]){
+                                    var stationCfg=detailedYahooStationData.items[iStation];
+                                    var lat=stationCfg.lat;
+                                    ctx.fillRect(width-dx, height-height*iStation/yahooStationRealtimeData.length,
+                                                 dx, Math.max(1,height/yahooStationRealtimeData.length));
+                                }
+                            }
+                        }
+                        onPainted: {
+                            imgData=getContext("2d").getImageData(0,0,width,height);
+                            isNewData=true;
+                            niedFlowCanvas.requestPaint();
+                        }
+                    }
+                }
             }
-            MenuItem{
-                text: qsTr("&Help")
-                onClicked: Qt.openUrlExternally("https://lxfly2000.github.io/eewcn-res/link.htm?key=EEWCNHelp")
+
+            Rectangle{
+                visible: checkShowNiedStations.checked&&checkShowNiedFlowCanvas.checked
+                width: 100
+                height: 80
+                color: "transparent"
+                Canvas{
+                    id:niedFlowCanvas
+                    width: parent.width
+                    height: parent.height
+                    anchors.centerIn: parent
+                    renderTarget: Canvas.FramebufferObject
+                    renderStrategy: Canvas.Threaded
+                    onPaint: {
+                        for(var i=0;i<=20;i++){
+                            if(!hiddenNiedFlowCanvasList.children[i].isNewData)
+                                return;
+                        }
+                        var ctx=getContext("2d");
+                        ctx.clearRect(0,0,width,height);
+                        for(i=0;i<=20;i++){
+                            hiddenNiedFlowCanvasList.children[i].isNewData=false;
+                            ctx.drawImage(hiddenNiedFlowCanvasList.children[i].imgData,0,0);
+                        }
+                    }
+                }
+                Text {
+                    text: qsTr("Lat←")
+                    anchors.bottom: parent.top
+                    anchors.left: parent.left
+                    transformOrigin: Item.BottomLeft//由于需要旋转90度以实现竖直显示，它的旋转原点应在左下角
+                    font.bold: true
+                    font.family: textEEWTime.font.family
+                    font.pixelSize: 14
+                    color: "white"
+                    style: Text.Outline
+                    rotation: 90
+                }
+                Text {
+                    text: qsTr("→Time")
+                    anchors.bottom: parent.bottom
+                    anchors.right: parent.right
+                    font.bold: true
+                    font.family: textEEWTime.font.family
+                    font.pixelSize: 14
+                    color: "white"
+                    style: Text.Outline
+                }
             }
         }
-        Rectangle{
-            id:rectWarnInfo
-            width: columnWarnInfo.width
-            height: columnWarnInfo.height
-            gradient: Gradient {
-                    GradientStop { position: 0.0; color: "#FF1240AB" }
-                    GradientStop { position: 1.0; color: "#6D6C8CD5" }
-                }
-            Column{
-                id:columnWarnInfo
-                leftPadding: 20
-                rightPadding: 20
-                topPadding: 8
-                bottomPadding: 8
-                Text {
-                    id: textWarnInfoTitle
-                    text: "WarnInfo"
-                    font.pixelSize: 48
-                    font.bold: true
-                    color: "yellow"
-                    anchors.horizontalCenter: parent.horizontalCenter
-                }
-                Text {
-                    id: textWarnInfoContent
-                    text: "Details"
-                    font.pixelSize: 24
-                    font.bold: true
-                    color: "yellow"
-                    anchors.horizontalCenter: parent.horizontalCenter
-                }
-            }
-            MouseArea{
-                anchors.fill: parent
-                onClicked: {
-                    Qt.openUrlExternally("https://lxfly2000.github.io/eewcn-res/link.htm?key=WarningHelp");
-                    parent.visible=false;
-                }
+    }
+
+    WorkerScript{
+        id: mapviewWorker
+        source: "mapview-worker.mjs"
+        onMessage: onMapviewWorkerMessage(messageObject)
+    }
+
+    function onMapviewWorkerMessage(messageObject){
+        //
+    }
+
+    function sendMapviewWorkerMessage(obj){
+        mapviewWorker.sendMessage(obj);
+    }
+
+    function updateNiedFlow(){
+        for(var i=0;i<hiddenNiedFlowCanvasList.children.length;i++){
+            var c=hiddenNiedFlowCanvasList.children[i];
+            if(c.available)
+                c.requestPaint();
+        }
+    }
+
+    function calcNiedCounter(){
+        var n=0,w=0,m=0,s=0,o=0;
+        for(var i=0;i<yahooStationRealtimeData.length;i++){
+            var stationData=yahooStationRealtimeData[i];
+            if(stationData.length>0){
+                var intensity=stationData[stationData.length-1];
+                if(intensity>=12)
+                    s++;
+                else if(intensity>=8)
+                    m++;
+                else if(intensity>=6)
+                    w++;
+                else if(intensity>=0)
+                    n++;
+                else
+                    o++;
             }
         }
+        niedStrongShakeCount.text=s.toString();
+        niedMidShakeCount.text=m.toString();
+        niedWeakShakeCount.text=w.toString();
+        niedNoShakeCount.text=n.toString();
+        niedOtherShakeCount.text=o.toString();
     }
 
     function loadLocalSettings(){
@@ -1219,6 +1506,7 @@ Item {
     property var gridsThatHaveStationLatLng: null //有测站的格子（不重复的集合，(整数纬度+90)*65536+(整数经度+180)）
     property var uriSvgEstimateEpicenter: 'estepi.svg'
     property var yahooStationMinDetectShindo: 7
+    property var stationIndexSortByLatitude: [] //测站索引按经度小到大排序
 
     function rearrangeStationIndexGrid(){
         stationIndexGrid=[];
@@ -1306,9 +1594,14 @@ Item {
                     }
                 }
                 stationIndexSortByShindo=[];
+                stationIndexSortByLatitude=[];
                 for(i=0;i<detailedYahooStationData.items.length;i++){
                     stationIndexSortByShindo.push(i);
+                    stationIndexSortByLatitude.push(i);
                 }
+                stationIndexSortByLatitude.sort(function(a,b){
+                    return detailedYahooStationData.items[a].lat-detailedYahooStationData.items[b].lat;
+                });
                 _recreateYahooStationQMLItem();
                 rearrangeStationIndexGrid();
                 yahooStationDataTimer.start();
@@ -1464,6 +1757,10 @@ Item {
                     updateNIEDTime(yahooStationRealtimeDataTimestampSec);
                     if(checkShowNiedStations.checked&&checkEstimateEpicenter.checked)
                         estimateEpicenter();
+                    if(gridNiedCounter.visible)
+                        calcNiedCounter();
+                    if(niedFlowCanvas.visible)
+                        updateNiedFlow();
                     yahooStationDataTimer.start();
                 }
             }else{
