@@ -1380,132 +1380,6 @@ Item {
         Row{
             anchors.right: parent.right
             spacing: 2
-            Grid{
-                id: gridNiedCounter
-                visible: checkShowNiedStations.checked&&checkShowNiedCounter.checked
-                columns: 2
-                spacing: 2
-                horizontalItemAlignment: Grid.AlignRight
-                verticalItemAlignment: Grid.AlignVCenter
-                Rectangle{
-                    color:getYahooStationColor(12)
-                    width: rectNiedCounterNoShake.width
-                    height: rectNiedCounterNoShake.height
-                    radius: rectNiedCounterNoShake.radius
-                }
-                Rectangle{
-                    width: 50
-                    height: niedStrongShakeCount.height
-                    color: niedStrongShakeCount.text>(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))/500?getYahooStationColor(12):"transparent"
-                    Text {
-                        id: niedStrongShakeCount
-                        anchors.centerIn: parent
-                        width: parent.width
-                        horizontalAlignment: Text.AlignRight
-                        text: "---"
-                        font.bold: true
-                        font.family: textEEWTime.font.family
-                        font.pixelSize: 14
-                        color: "white"
-                        style: Text.Outline
-                    }
-                }
-                Rectangle{
-                    color:getYahooStationColor(8)
-                    width: rectNiedCounterNoShake.width
-                    height: rectNiedCounterNoShake.height
-                    radius: rectNiedCounterNoShake.radius
-                }
-                Rectangle{
-                    width: 50
-                    height: niedMidShakeCount.height
-                    color: niedMidShakeCount.text>(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))/200?getYahooStationColor(8):"transparent"
-                    Text {
-                        id: niedMidShakeCount
-                        anchors.centerIn: parent
-                        width: parent.width
-                        horizontalAlignment: Text.AlignRight
-                        text: "---"
-                        font.bold: true
-                        font.family: textEEWTime.font.family
-                        font.pixelSize: 14
-                        color: "white"
-                        style: Text.Outline
-                    }
-                }
-                Rectangle{
-                    color:getYahooStationColor(6)
-                    width: rectNiedCounterNoShake.width
-                    height: rectNiedCounterNoShake.height
-                    radius: rectNiedCounterNoShake.radius
-                }
-                Rectangle{
-                    width: 50
-                    height: niedWeakShakeCount.height
-                    color: niedWeakShakeCount.text>(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))/100?getYahooStationColor(6):"transparent"
-                    Text {
-                        id: niedWeakShakeCount
-                        anchors.centerIn: parent
-                        width: parent.width
-                        horizontalAlignment: Text.AlignRight
-                        text: "---"
-                        font.bold: true
-                        font.family: textEEWTime.font.family
-                        font.pixelSize: 14
-                        color: "white"
-                        style: Text.Outline
-                    }
-                }
-                Rectangle{
-                    id: rectNiedCounterNoShake
-                    color:getYahooStationColor(0)
-                    width: 10
-                    height: width
-                    radius: width/2
-                }
-                Rectangle{
-                    width: 50
-                    height: niedNoShakeCount.height
-                    color: niedNoShakeCount.text<(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))*99/100?getYahooStationColor(0):"transparent"
-                    Text {
-                        id: niedNoShakeCount
-                        anchors.centerIn: parent
-                        width: parent.width
-                        horizontalAlignment: Text.AlignRight
-                        text: "---"
-                        font.bold: true
-                        font.family: textEEWTime.font.family
-                        font.pixelSize: 14
-                        color: "white"
-                        style: Text.Outline
-                    }
-                }
-                Rectangle{
-                    id: rectNiedCounterOther
-                    color:getYahooStationColor(-1)
-                    width: 10
-                    height: width
-                    radius: width/2
-                }
-                Rectangle{
-                    visible: false//仅为存储异常站数量用
-                    width: 50
-                    height: niedOtherShakeCount.height
-                    color: "transparent"
-                    Text {
-                        id: niedOtherShakeCount
-                        anchors.centerIn: parent
-                        width: parent.width
-                        horizontalAlignment: Text.AlignRight
-                        text: "---"
-                        font.bold: true
-                        font.family: textEEWTime.font.family
-                        font.pixelSize: 14
-                        color: "white"
-                        style: Text.Outline
-                    }
-                }
-            }
             Rectangle{
                 //通过Repeater生成的对象需要用<id>.children[i]访问
                 id:hiddenNiedFlowCanvasList
@@ -1586,7 +1460,134 @@ Item {
                 Text {
                     text: qsTr("→Time")
                     anchors.bottom: parent.bottom
-                    anchors.right: parent.right
+                    anchors.left: parent.left
+                    font.bold: true
+                    font.family: textEEWTime.font.family
+                    font.pixelSize: 14
+                    color: "white"
+                    style: Text.Outline
+                }
+            }
+        }
+        Grid{
+            id: gridNiedCounter
+            anchors.right: parent.right
+            visible: checkShowNiedStations.checked&&checkShowNiedCounter.checked
+            columns: 2
+            spacing: 2
+            horizontalItemAlignment: Grid.AlignRight
+            verticalItemAlignment: Grid.AlignVCenter
+            Rectangle{
+                color:getYahooStationColor(12)
+                width: rectNiedCounterNoShake.width
+                height: rectNiedCounterNoShake.height
+                radius: rectNiedCounterNoShake.radius
+            }
+            Rectangle{
+                width: 50
+                height: niedStrongShakeCount.height
+                color: niedStrongShakeCount.text>(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))/500?getYahooStationColor(12):"transparent"
+                Text {
+                    id: niedStrongShakeCount
+                    anchors.centerIn: parent
+                    width: parent.width
+                    horizontalAlignment: Text.AlignRight
+                    text: "---"
+                    font.bold: true
+                    font.family: textEEWTime.font.family
+                    font.pixelSize: 14
+                    color: "white"
+                    style: Text.Outline
+                }
+            }
+            Rectangle{
+                color:getYahooStationColor(8)
+                width: rectNiedCounterNoShake.width
+                height: rectNiedCounterNoShake.height
+                radius: rectNiedCounterNoShake.radius
+            }
+            Rectangle{
+                width: 50
+                height: niedMidShakeCount.height
+                color: niedMidShakeCount.text>(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))/200?getYahooStationColor(8):"transparent"
+                Text {
+                    id: niedMidShakeCount
+                    anchors.centerIn: parent
+                    width: parent.width
+                    horizontalAlignment: Text.AlignRight
+                    text: "---"
+                    font.bold: true
+                    font.family: textEEWTime.font.family
+                    font.pixelSize: 14
+                    color: "white"
+                    style: Text.Outline
+                }
+            }
+            Rectangle{
+                color:getYahooStationColor(6)
+                width: rectNiedCounterNoShake.width
+                height: rectNiedCounterNoShake.height
+                radius: rectNiedCounterNoShake.radius
+            }
+            Rectangle{
+                width: 50
+                height: niedWeakShakeCount.height
+                color: niedWeakShakeCount.text>(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))/100?getYahooStationColor(6):"transparent"
+                Text {
+                    id: niedWeakShakeCount
+                    anchors.centerIn: parent
+                    width: parent.width
+                    horizontalAlignment: Text.AlignRight
+                    text: "---"
+                    font.bold: true
+                    font.family: textEEWTime.font.family
+                    font.pixelSize: 14
+                    color: "white"
+                    style: Text.Outline
+                }
+            }
+            Rectangle{
+                id: rectNiedCounterNoShake
+                color:getYahooStationColor(0)
+                width: 10
+                height: width
+                radius: width/2
+            }
+            Rectangle{
+                width: 50
+                height: niedNoShakeCount.height
+                color: niedNoShakeCount.text<(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))*99/100?getYahooStationColor(0):"transparent"
+                Text {
+                    id: niedNoShakeCount
+                    anchors.centerIn: parent
+                    width: parent.width
+                    horizontalAlignment: Text.AlignRight
+                    text: "---"
+                    font.bold: true
+                    font.family: textEEWTime.font.family
+                    font.pixelSize: 14
+                    color: "white"
+                    style: Text.Outline
+                }
+            }
+            Rectangle{
+                id: rectNiedCounterOther
+                color:getYahooStationColor(-1)
+                width: 10
+                height: width
+                radius: width/2
+            }
+            Rectangle{
+                visible: false//仅为存储异常站数量用
+                width: 50
+                height: niedOtherShakeCount.height
+                color: "transparent"
+                Text {
+                    id: niedOtherShakeCount
+                    anchors.centerIn: parent
+                    width: parent.width
+                    horizontalAlignment: Text.AlignRight
+                    text: "---"
                     font.bold: true
                     font.family: textEEWTime.font.family
                     font.pixelSize: 14

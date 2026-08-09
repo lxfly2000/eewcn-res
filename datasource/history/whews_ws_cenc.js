@@ -109,8 +109,15 @@ function setUserData(data){
 
 //将毫秒数时间戳转为YYYY-MM-DD HH:MM:SS
 function msts_to_fmt(msts){
-    var isodt=new Date(msts).toISOString();
-    return isodt.substr(0,10)+" "+isodt.substr(11,8);
+    //转换为本地时区时间
+    var dt=new Date(msts);
+    var year=dt.getFullYear();
+    var month=dt.getMonth()+1;
+    var day=dt.getDate();
+    var hour=dt.getHours();
+    var minute=dt.getMinutes();
+    var second=dt.getSeconds();
+    return year+"-"+(month<10?"0":"")+month+"-"+(day<10?"0":"")+day+" "+(hour<10?"0":"")+hour+":"+(minute<10?"0":"")+minute+":"+(second<10?"0":"")+second;
 }
 
 //将YYYY-MM-DD HH:MM:SS转为毫秒数时间戳
