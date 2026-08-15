@@ -10,6 +10,8 @@
 * [Project BS JMAEEW API](https://telegram-cf.projectbs.cn)
 * [EQSC](https://equake.top)
 * [P2PQuake 気象庁 地震情報・津波予報 JSON API](https://www.p2pquake.net/develop/json_api_v2)
+* [Jian Project](https://sismotide.top)
+* [Mangxu Project](https://ws.mangxufurry.cc.cd)
 * [FSSN](https://api.fanstudio.tech/)
 
 # 参考
