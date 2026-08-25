@@ -1,7 +1,7 @@
 //===========预警获取函数==============
 
 //指定一个URL，若不想使用脚本的预警或地震历史功能请将相应的URL指定为空字符串，即""
-function eew_url(){return "wss://sismotide.top/nied";}
+function eew_url(){return "wss://api.sismotide.top/jma-eew";}
 
 //指定请求方式，"get"或"post"等，还可指定为"websocket"使用WebSocket连接（此时URL应为ws或wss协议）
 function eew_method(){return "websocket";}
@@ -27,34 +27,41 @@ function eew_postdata(){return "";}
 var last_eew_data=null;
 function eew_onsuccess(str_response){
     var json=JSON.parse(str_response);
-    if(json.type==="update"){
-        var original=json.data;
+    if(json.type==="jma-eew"){
+        var original=json.Data;
+        if(original.isTraining){
+            return last_eew_data;
+        }
         var converted={
-            eventId:original.report_id,
-            updates:parseInt(original.report_num),
-            latitude:parseFloat(original.latitude),
-            longitude:parseFloat(original.longitude),
-            depth:parseFloat(original.depth),
-            epicenter:original.region_name,
-            startAt:fmt_to_msts(original.origin_time.substr(0,4)+"-"+
-            original.origin_time.substr(4,2)+"-"+
-            original.origin_time.substr(6,2)+" "+
-            original.origin_time.substr(8,2)+":"+
-            original.origin_time.substr(10,2)+":"+
-            original.origin_time.substr(12,2)+" UTC+9"),//注意时区问题
-            magnitude:parseFloat(original.magunitude),
-            ttsepicenter:original.region_name
+            eventId:original.id,
+            updates:original.serial,
+            latitude:original.latitude,
+            longitude:original.longitude,
+            depth:original.depth,
+            epicenter:original.placeName,
+            startAt:new Date(original.originTime).getTime(),//注意时区问题（JST ISO8601）
+            magnitude:original.magnitude,
+            ttsepicenter:original.placeName
         };
-        if(original.alertflg==="警報"){
+        //上游偶发经纬度对调（如 lat=140.6 lon=36.5）
+        if(Math.abs(converted.latitude)>90&&Math.abs(converted.longitude)<=90){
+            var _t=converted.latitude;
+            converted.latitude=converted.longitude;
+            converted.longitude=_t;
+        }
+        if(original.isWarn||original.infoTypeName==="警報"){
             converted.epicenter="<font color=\"red\">"+converted.epicenter+"</font>";
         }
-        if(original.is_final){
+        if(original.isFinal){
             converted.epicenter+="(最終報)";
         }
-        if(original.is_cancel){
+        if(original.isCancel){
             converted.epicenter+="(取消)";
         }
-        converted.epicenter="<b>["+original.calcintensity+"]</b> "+converted.epicenter;
+        if(original.isPLUM){
+            converted.epicenter+="(PLUM)";
+        }
+        converted.epicenter="<b>["+shindo_str(original.intensity)+"]</b> "+converted.epicenter;
         last_eew_data={data:[converted]};
     }
     return last_eew_data;
@@ -64,7 +71,7 @@ function eew_onsuccess(str_response){
 function eew_onfail(num_errorcode){logger.error("eew_onfail: "+num_errorcode);}
 
 //根据URL判断该URL返回的是否为EEW数据，使用WebSocket时此函数不会被调用
-function is_eew_data(url){return url==="wss://sismotide.top/nied";}
+function is_eew_data(url){return url==="wss://api.sismotide.top/jma-eew";}
 
 var last_report_data=null;
 function eew_onreport(str_data){
@@ -125,3 +132,9 @@ function fmt_to_msts(fmt){
     return new Date(fmt).getTime();
 }
 
+function shindo_str(num){
+    if("012347".indexOf(num)===-1){
+        return num;
+    }
+    return String.fromCharCode(0xFF10+parseInt(num));
+}

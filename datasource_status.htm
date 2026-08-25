@@ -169,43 +169,49 @@ function startTestEach(index,tryCount){
             let tr=document.getElementById(entry.id);
             tr.childNodes[2].innerHTML=xhr.status;
             if(xhr.readyState==4 && xhr.status==200){
-                tr.childNodes[2].className="SuccessCell";
                 let r;
-                switch(entry.type){
-                    case "eew":
-                        r=JSON.stringify(ifWin.eew_onsuccess(xhr.responseText));
-                        break;
-                    case "history":
-                        r=JSON.stringify(ifWin.history_onsuccess(xhr.responseText));
-                        break;
-                    case "station":
-                        r=JSON.stringify(ifWin.station_onsuccess(0, xhr.responseText));
-                        break;
-                }
-                if(tryCount==1){
-                    tr.childNodes[3].innerHTML="<details><summary>第二次响应文本</summary><textarea>"+r+"</textarea></details>";
-                    let jsonData=JSON.parse(r);
-                    let rootData;
-                    if(jsonData){
-                        rootData=entry.type==="history"?jsonData.shuju:jsonData.data;
+                try{
+                    switch(entry.type){
+                        case "eew":
+                            r=JSON.stringify(ifWin.eew_onsuccess(xhr.responseText));
+                            break;
+                        case "history":
+                            r=JSON.stringify(ifWin.history_onsuccess(xhr.responseText));
+                            break;
+                        case "station":
+                            r=JSON.stringify(ifWin.station_onsuccess(0, xhr.responseText));
+                            break;
                     }
-                    if(!rootData||rootData.length===0){
-                        tr.childNodes[3].className="ErrorCell";
+                    if(tryCount==1){
+                        tr.childNodes[3].innerHTML="<details><summary>第二次响应文本</summary><textarea>"+r+"</textarea></details>";
+                        let jsonData=JSON.parse(r);
+                        let rootData;
+                        if(jsonData){
+                            rootData=entry.type==="history"?jsonData.shuju:jsonData.data;
+                        }
+                        if(!rootData||rootData.length===0){
+                            tr.childNodes[3].className="ErrorCell";
+                        }else{
+                            tr.childNodes[3].className="";
+                            tr.childNodes[2].className="SuccessCell";
+                        }
                     }else{
-                        tr.childNodes[3].className="";
+                        tr.childNodes[3].innerHTML="<details><summary>响应文本</summary><textarea>"+r+"</textarea></details>";
+                        let jsonData=JSON.parse(r);
+                        let rootData;
+                        if(jsonData){
+                            rootData=entry.type==="history"?jsonData.shuju:jsonData.data;
+                        }
+                        if(!rootData||rootData.length===0){
+                            startTestEach(index,1); // 如果第一次响应为空，则尝试第二次请求
+                        }else{
+                            tr.childNodes[3].className="";
+                            tr.childNodes[2].className="SuccessCell";
+                        }
                     }
-                }else{
-                    tr.childNodes[3].innerHTML="<details><summary>响应文本</summary><textarea>"+r+"</textarea></details>";
-                    let jsonData=JSON.parse(r);
-                    let rootData;
-                    if(jsonData){
-                        rootData=entry.type==="history"?jsonData.shuju:jsonData.data;
-                    }
-                    if(!rootData||rootData.length===0){
-                        startTestEach(index,1); // 如果第一次响应为空，则尝试第二次请求
-                    }else{
-                        tr.childNodes[3].className="";
-                    }
+                }catch(e){
+                    tr.childNodes[3].innerHTML=e.message;
+                    tr.childNodes[2].className="ErrorCell";
                 }
             }
         };
@@ -237,28 +243,35 @@ function startTestEach(index,tryCount){
         entry.ws.onmessage=function(event){
             let tr=document.getElementById(entry.id);
             let r;
-            switch(entry.type){
-                case "eew":
-                    r=JSON.stringify(ifWin.eew_onsuccess(event.data));
-                    break;
-                case "history":
-                    r=JSON.stringify(ifWin.history_onsuccess(event.data));
-                    break;
-                case "station":
-                    r=JSON.stringify(ifWin.station_onsuccess(0,event.data));
-                    break;
-            }
-            tr.childNodes[3].innerHTML="<details><summary>响应文本</summary><textarea>"+r+"</textarea></details>";
-            let jsonData=JSON.parse(r);
-            let rootData;
-            if(jsonData){
-                rootData=entry.type==="history"?jsonData.shuju:jsonData.data;
-            }
-            if(rootData&&rootData.length>0){
+            try{
+                switch(entry.type){
+                    case "eew":
+                        r=JSON.stringify(ifWin.eew_onsuccess(event.data));
+                        break;
+                    case "history":
+                        r=JSON.stringify(ifWin.history_onsuccess(event.data));
+                        break;
+                    case "station":
+                        r=JSON.stringify(ifWin.station_onsuccess(0,event.data));
+                        break;
+                }
+                tr.childNodes[3].innerHTML="<details><summary>响应文本</summary><textarea>"+r+"</textarea></details>";
+                let jsonData=JSON.parse(r);
+                let rootData;
+                if(jsonData){
+                    rootData=entry.type==="history"?jsonData.shuju:jsonData.data;
+                }
+                if(rootData&&rootData.length>0){
+                    entry.ws.close();
+                    entry.ws=null;
+                    tr.childNodes[2].innerHTML="已关闭";
+                    tr.childNodes[2].className="SuccessCell";
+                }
+            }catch(e){
                 entry.ws.close();
                 entry.ws=null;
-                tr.childNodes[2].innerHTML="已关闭";
-                tr.childNodes[2].className="SuccessCell";
+                tr.childNodes[3].innerHTML=e.message;
+                tr.childNodes[2].className="ErrorCell";
             }
         };
         entry.ws.onerror=function(){
@@ -273,6 +286,7 @@ function startTestEach(index,tryCount){
 
 //测试每个数据源的状态
 function testDatasourceStatus(type,name,url){
+    //url=url.replace("https://lxfly2000.github.io/eewcn-res/","");//Debug
     var id=type+"_"+url.split("/").pop().split(".")[0]; // 生成唯一ID
     var iframe=document.createElement("iframe");
     iframe.style.display="none";

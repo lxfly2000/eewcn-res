@@ -25,7 +25,7 @@ function eew_postdata(){return "";}
 //         {...},{...},{...},...
 //        ]}
 function eew_onsuccess(str_response){
-    var original=JSON.parse(str_response).earthquakes;
+    var original=JSON.parse(str_response);
     var data_dict={};
     for(var i=0;i<original.length;i++){
         var converted={

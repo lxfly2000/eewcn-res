@@ -29,7 +29,7 @@ function history_postdata(){return "";}
 //         {...},{...},{...},...
 //        ]}
 function history_onsuccess(str_response){
-    var original=JSON.parse(str_response).earthquakes;
+    var original=JSON.parse(str_response);
     var shuju_array=[];
     for(var i=0;i<original.length;i++){
         var item=original[i];
@@ -41,7 +41,7 @@ function history_onsuccess(str_response){
             EPI_DEPTH:item.ceic_raw.depth/1000,
             AUTO_FLAG:(item.ceic_raw.eq_type==="A")?"(自动测定)":"M",
             EQ_TYPE:"M",
-            M:item.ceic_raw.mag.toString(),
+            M:item.magnitude.toString(),
             LOCATION_C:item.location
         });
     }

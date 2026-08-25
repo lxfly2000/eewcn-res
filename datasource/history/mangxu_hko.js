@@ -29,7 +29,7 @@ function history_postdata(){return "";}
 //         {...},{...},{...},...
 //        ]}
 function history_onsuccess(str_response){
-    var original=JSON.parse(str_response).earthquakes;
+    var original=JSON.parse(str_response);
     var shuju_array=[];
     for(var i=0;i<original.length;i++){
         var item=original[i];

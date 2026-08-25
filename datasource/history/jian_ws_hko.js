@@ -11,10 +11,10 @@ function is_eew_data(url){return url==="";}
 
 //=========地震历史数据获取函数=============
 
-function history_url(){return "wss://sismotide.top/hko";}
+function history_url(){return "wss://api.sismotide.top/hko";}
 function history_method(){return "websocket";}
 function history_header(){return {/*"Accept":"application/json"*/};}
-function history_postdata(){return "";}
+function history_postdata(){return "hkolist";}
 
 //格式如下：
 //  {shuju:[{id:"字符串型事件ID",
@@ -31,12 +31,29 @@ function history_postdata(){return "";}
 var last_history=null;
 function history_onsuccess(str_response){
     var original=JSON.parse(str_response);
-    if(original.type==="HKO"){
+    if(original.type==="hkolist_response"){
         var shuju_array=[];
-        var item=original.data;
-        shuju_array.push({
-            id:item.eventId,
-            O_TIME:item.shockTime,
+        for(var i=0;i<original.Data.length;i++){
+            var item=original.Data[i];
+            shuju_array.push({
+                id:item.id,
+                O_TIME:msts_to_fmt(item.originTime),
+                EPI_LAT:item.latitude.toString(),
+                EPI_LON:item.longitude.toString(),
+                EPI_DEPTH:item.depth,
+                AUTO_FLAG:"M",
+                EQ_TYPE:"M",
+                M:item.magnitude.toString(),
+                LOCATION_C:item.placeName
+            });
+        }
+        last_history={shuju:shuju_array};
+    }else if(original.type==="hko"){
+        var item=original.Data;
+        var shuju_array=(last_history&&last_history.shuju)?last_history.shuju.slice():[];
+        var converted={
+            id:item.id,
+            O_TIME:msts_to_fmt(item.originTime),
             EPI_LAT:item.latitude.toString(),
             EPI_LON:item.longitude.toString(),
             EPI_DEPTH:item.depth,
@@ -44,16 +61,22 @@ function history_onsuccess(str_response){
             EQ_TYPE:"M",
             M:item.magnitude.toString(),
             LOCATION_C:item.placeName
-        });
+        };
+        var existingIndex=shuju_array.findIndex((h)=>h.id===converted.id);
+        if(existingIndex!==-1){
+            shuju_array[existingIndex]=converted;
+        }else{
+            shuju_array.unshift(converted);
+        }
         last_history={shuju:shuju_array};
-	}
+    }
     return last_history;
 }
 
 function history_onfail(num_errorcode){logger.error("history_onfail: "+num_errorcode);}
 
 //根据URL判断该URL返回的是否为地震历史数据
-function is_history_data(url){return url==="wss://sismotide.top/hko";}
+function is_history_data(url){return url==="wss://api.sismotide.top/hko";}
 
 function history_onreport(str_data){
     var data=JSON.parse(str_data);
