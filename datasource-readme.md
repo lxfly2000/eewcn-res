@@ -32,7 +32,7 @@ a{
 * [Mangxu Project (芒旭)](https://api.mangxuproject.top)
 * [CAPQHT API (CAPQuake)](https://capquake.top)<!--名称又长又难记，甚至不知道怎么读-->
 * [Meridian Nexus API (枫霖)](https://api.odysphere.tech/)<!--最好是有个简洁的中文名称-->
-* <strike>[FSSN](https://api.fanstudio.tech/)</strike>
+* <strike><a href="https://api.fanstudio.tech/">FSSN</a></strike>
 
 # 参考
 * 烈度颜色：[CEIV](https://lxfly2000.github.io/eewcn-res/link.htm?key=CEIV)
