@@ -30,6 +30,14 @@
         {"name":{"en":"Mangxu Project JMA","zh_CN":"Mangxu Project 日本气象厅","zh_TW":"Mangxu Project 日本氣象廳","ja":"Mangxu Project 気象庁"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/eew/mangxu_jma.js"},
         {"name":{"en":"Mangxu Project CWA","zh_CN":"Mangxu Project CWA","zh_TW":"Mangxu Project 臺灣中央氣象署","ja":"Mangxu Project 台湾中央気象署"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/eew/mangxu_cwa.js"},
         {"name":{"en":"Mangxu Project Receive all EEW","zh_CN":"Mangxu Project 接收所有预警","zh_TW":"Mangxu Project 接收所有預警","ja":"Mangxu Project すべてのEEW受信"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/eew/mangxu_all.js"},
+        {"name":{"en":"CAPQuake CEA","zh_CN":"CAPQuake 中国地震预警网","zh_TW":"CAPQuake 中國地震預警網","ja":"CAPQuake CEA"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/eew/cap_cea.js"},
+        {"name":{"en":"CAPQuake CEA-PR","zh_CN":"CAPQuake 中国地震预警网（省级）","zh_TW":"CAPQuake 中國地震預警網（省級）","ja":"CAPQuake CEA-PR"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/eew/cap_cea_pr.js"},
+        {"name":{"en":"CAPQuake CWA","zh_CN":"CAPQuake CWA","zh_TW":"CAPQuake 臺灣中央氣象署","ja":"CAPQuake 台湾中央気象署"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/eew/cap_cwa.js"},
+        {"name":{"en":"CAPQuake JMA","zh_CN":"CAPQuake 日本气象厅","zh_TW":"CAPQuake 日本氣象廳","ja":"CAPQuake 気象庁"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/eew/cap_jma.js"},
+        {"name":{"en":"Odysphere CEA (WebSocket, Configuration Required)","zh_CN":"Odysphere 中国地震台网 (WebSocket, 需要配置)","zh_TW":"Odysphere 中國地震台網 (WebSocket, 需要配置)","ja":"Odysphere CEA (WebSocket, 設定必要)"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/eew/odysphere_ws_cea.js"},
+        {"name":{"en":"Odysphere CWA (WebSocket, Configuration Required)","zh_CN":"Odysphere CWA (WebSocket, 需要配置)","zh_TW":"Odysphere 臺灣中央氣象署 (WebSocket, 需要配置)","ja":"Odysphere 台湾中央気象署 (WebSocket, 設定必要)"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/eew/odysphere_ws_cwa.js"},
+        {"name":{"en":"Odysphere Fujian E.A. (WebSocket, Configuration Required)","zh_CN":"Odysphere 福建地震局 (WebSocket, 需要配置)","zh_TW":"Odysphere 福建地震局 (WebSocket, 需要配置)","ja":"Odysphere 福建省地震局 (WebSocket, 設定必要)"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/eew/odysphere_ws_fj.js"},
+        {"name":{"en":"Odysphere Receive all EEW (WebSocket, Configuration Required)","zh_CN":"Odysphere 接收所有预警 (WebSocket, 需要配置)","zh_TW":"Odysphere 接收所有預警 (WebSocket, 需要配置)","ja":"Odysphere すべてのEEW受信 (WebSocket, 設定必要)"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/eew/odysphere_ws_all.js"},
         {"name":{"en":"ICL","zh_CN":"成都高新减灾研究所(ICL)","zh_TW":"ICL","ja":"ICL"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/eew/icl.js"}
     ],
     "disabled_eew":[
@@ -46,7 +54,6 @@
         {"name":{"en":"Wolfx JMA","zh_CN":"Wolfx 日本气象厅","zh_TW":"Wolfx 日本氣象廳","ja":"Wolfx 気象庁"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/wolfx_jma_eqlist.js"},
         {"name":{"en":"Wolfx JMA (WebSocket)","zh_CN":"Wolfx 日本气象厅 (WebSocket)","zh_TW":"Wolfx 日本氣象廳 (WebSocket)","ja":"Wolfx 気象庁 (WebSocket)"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/wolfx_ws_jma_eqlist.js"},
         {"name":{"en":"Wolfx Receive from all APIs (WebSocket)","zh_CN":"Wolfx 接收所有 API (WebSocket)","zh_TW":"Wolfx 接收所有 API (WebSocket)","ja":"Wolfx すべてのAPI受信 (WebSocket)"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/wolfx_all_eew.js"},
-        {"name":{"en":"FSSN (WebSocket, Unofficial)","zh_CN":"FSSN（WebSocket, 非官方数据）","zh_TW":"FSSN（WebSocket, 非官方資料）","ja":"FSSN（WebSocket, 非公式データ）"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/fssn_ws.js"},
         {"name":{"en":"EQSC CENC (Configuration Required)","zh_CN":"EQSC 中国地震台网（需要配置）","zh_TW":"EQSC 中國地震台網（需要配置）","ja":"EQSC CENC（設定必要）"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/eqsc_cenc_eqlist.js"},
         {"name":{"en":"EQSC JMA (Configuration Required) ","zh_CN":"EQSC 日本气象厅（需要配置）","zh_TW":"EQSC 日本氣象廳（需要配置）","ja":"EQSC 気象庁（設定必要）"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/eqsc_jma_report.js"},
         {"name":{"en":"WHEWS CENC (WebSocket, Configuration Required)","zh_CN":"WHEWS 中国地震台网 (WebSocket, 需要配置)","zh_TW":"WHEWS 中國地震台網 (WebSocket, 需要配置)","ja":"WHEWS CENC (WebSocket, 設定必要)"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/whews_ws_cenc.js"},
@@ -62,7 +69,11 @@
         {"name":{"en":"Mangxu Project JMA","zh_CN":"Mangxu Project 日本气象厅","zh_TW":"Mangxu Project 日本氣象廳","ja":"Mangxu Project 気象庁"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/mangxu_jma.js"},
         {"name":{"en":"Mangxu Project CWA","zh_CN":"Mangxu Project CWA","zh_TW":"Mangxu Project 臺灣中央氣象署","ja":"Mangxu Project 台湾中央気象署"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/mangxu_cwa.js"},
         {"name":{"en":"Mangxu Project HKO","zh_CN":"Mangxu Project 香港天文台","zh_TW":"Mangxu Project 香港天文台","ja":"Mangxu Project 香港天文台"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/mangxu_hko.js"},
-        {"name":{"en":"Mangxu Project Receive from all APIs","zh_CN":"Mangxu Project 接收所有 API","zh_TW":"Mangxu Project 接收所有 API","ja":"Mangxu Project すべてのAPI受信"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/mangxu_all.js"}
+        {"name":{"en":"Mangxu Project Receive from all APIs","zh_CN":"Mangxu Project 接收所有 API","zh_TW":"Mangxu Project 接收所有 API","ja":"Mangxu Project すべてのAPI受信"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/mangxu_all.js"},
+        {"name":{"en":"CAPQuake CENC","zh_CN":"CAPQuake 中国地震台网","zh_TW":"CAPQuake 中國地震台網","ja":"CAPQuake CENC"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/cap_cenc.js"},
+        {"name":{"en":"CAPQuake JMA","zh_CN":"CAPQuake 日本气象厅","zh_TW":"CAPQuake 日本氣象廳","ja":"CAPQuake 気象庁"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/cap_jma.js"},
+        {"name":{"en":"CAPQuake CWA","zh_CN":"CAPQuake CWA","zh_TW":"CAPQuake 臺灣中央氣象署","ja":"CAPQuake 台湾中央気象署"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/cap_cwa.js"},
+        {"name":{"en":"Odysphere CENC (WebSocket, Configuration Required)","zh_CN":"Odysphere 中国地震台网 (WebSocket, 需要配置)","zh_TW":"Odysphere 中國地震台網 (WebSocket, 需要配置)","ja":"Odysphere CENC (WebSocket, 設定必要)"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/odysphere_ws_cenc.js"}
     ],
     "disabled_history":[
         {"name":{"en":"CENC Website","zh_CN":"中国地震台网","zh_TW":"中國地震台網","ja":"CENCウェブサイト"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/cenc_web.js"},
@@ -72,7 +83,8 @@
         {"name":{"en":"FAN Studio CENC (WebSocket)","zh_CN":"FAN Studio 中国地震台网地震信息 (WebSocket)","zh_TW":"FAN Studio 中國地震台網地震資訊 (WebSocket)","ja":"FAN Studio CENC (WebSocket)"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/fanstudio_ws_cenc.js"},
         {"name":{"en":"FAN Studio Ningxia (WebSocket)","zh_CN":"FAN Studio 宁夏回族自治区地震局地震信息 (WebSocket)","zh_TW":"FAN Studio 寧夏回族自治區地震局地震資訊 (WebSocket)","ja":"FAN Studio 寧夏回族自治区地震局地震情報 (WebSocket)"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/fanstudio_ws_ningxia.js"},
         {"name":{"en":"FAN Studio Beijing (WebSocket)","zh_CN":"FAN Studio 北京市地震局地震信息 (WebSocket)","zh_TW":"FAN Studio 北京市地震局地震資訊 (WebSocket)","ja":"FAN Studio 北京市地震局地震情報 (WebSocket)"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/fanstudio_ws_beijing.js"},
-        {"name":{"en":"FAN Studio HKO (WebSocket)","zh_CN":"FAN Studio 香港天文台地震信息 (WebSocket)","zh_TW":"FAN Studio 香港天文台地震資訊 (WebSocket)","ja":"FAN Studio 香港天文台地震情報 (WebSocket)"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/fanstudio_ws_hko.js"}
+        {"name":{"en":"FAN Studio HKO (WebSocket)","zh_CN":"FAN Studio 香港天文台地震信息 (WebSocket)","zh_TW":"FAN Studio 香港天文台地震資訊 (WebSocket)","ja":"FAN Studio 香港天文台地震情報 (WebSocket)"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/fanstudio_ws_hko.js"},
+        {"name":{"en":"FSSN (WebSocket, Unofficial)","zh_CN":"FSSN（WebSocket, 非官方数据）","zh_TW":"FSSN（WebSocket, 非官方資料）","ja":"FSSN（WebSocket, 非公式データ）"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/history/fssn_ws.js"}
     ],
     "station":[
         {"name":{"en":"Wolfx SeisJS","zh_CN":"Wolfx SeisJS","zh_TW":"Wolfx SeisJS","ja":"Wolfx SeisJS"},"url":"https://lxfly2000.github.io/eewcn-res/datasource/station/wolfx_seis.js"}

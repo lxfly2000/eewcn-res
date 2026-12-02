@@ -34,7 +34,7 @@ function eew_onsuccess(str_response){
         depth:original.Depth,
         epicenter:original.Hypocenter,
         startAt:fmt_to_msts(original.OriginTime+" UTC+9"),//注意时区问题
-        magnitude:original.Magunitude,
+        magnitude:original.Magnitude,
         ttsepicenter:original.Hypocenter
     };
     if(original.isWarn){

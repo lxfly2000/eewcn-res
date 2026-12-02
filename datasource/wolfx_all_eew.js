@@ -37,7 +37,7 @@ function eew_onsuccess(str_response){
             depth:original.Depth,
             epicenter:"[SC]"+original.HypoCenter,
             startAt:fmt_to_msts(original.OriginTime+" UTC+8"),//注意时区问题
-            magnitude:original.Magunitude,
+            magnitude:original.Magnitude,
             ttsepicenter:original.HypoCenter,
             source:"sc"
         };
@@ -65,7 +65,7 @@ function eew_onsuccess(str_response){
             depth:original.Depth,
             epicenter:original.Hypocenter,
             startAt:fmt_to_msts(original.OriginTime+" UTC+9"),//注意时区问题
-            magnitude:original.Magunitude,
+            magnitude:original.Magnitude,
             ttsepicenter:original.Hypocenter,
             source:"jma"
         };
@@ -89,7 +89,7 @@ function eew_onsuccess(str_response){
             depth:0,
             epicenter:"[FJ]"+original.HypoCenter,
             startAt:fmt_to_msts(original.OriginTime+" UTC+8"),//注意时区问题
-            magnitude:original.Magunitude,
+            magnitude:original.Magnitude,
             ttsepicenter:original.HypoCenter,
             source:"fj"
         };
@@ -103,7 +103,7 @@ function eew_onsuccess(str_response){
             depth:original.Depth,
             epicenter:"<b>["+shindo_str(original.MaxIntensity)+"]</b> "+original.HypoCenter,
             startAt:fmt_to_msts(original.OriginTime+" UTC+8"),//注意时区问题
-            magnitude:original.Magunitude,
+            magnitude:original.Magnitude,
             ttsepicenter:original.HypoCenter,
             source:"cwa"
         };

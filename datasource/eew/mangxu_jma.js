@@ -1,7 +1,7 @@
 //===========预警获取函数==============
 
 //指定一个URL，若不想使用脚本的预警或地震历史功能请将相应的URL指定为空字符串，即""
-function eew_url(){return "https://ws.mangxufurry.cc.cd/agency/jma_eew/json";}
+function eew_url(){return "https://api.mangxuproject.top/agency/jma_eew/json";}
 
 //指定请求方式，"get"或"post"等，还可指定为"websocket"使用WebSocket连接（此时URL应为ws或wss协议）
 function eew_method(){return "get";}
@@ -60,7 +60,7 @@ function eew_onsuccess(str_response){
 function eew_onfail(num_errorcode){logger.error("eew_onfail: "+num_errorcode);}
 
 //根据URL判断该URL返回的是否为EEW数据，使用WebSocket时此函数不会被调用
-function is_eew_data(url){return url==="https://ws.mangxufurry.cc.cd/agency/jma_eew/json";}
+function is_eew_data(url){return url==="https://api.mangxuproject.top/agency/jma_eew/json";}
 
 var last_report_data=null;
 function eew_onreport(str_data){
