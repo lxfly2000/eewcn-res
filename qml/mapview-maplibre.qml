@@ -9,6 +9,9 @@ import QtWebSockets 1.15
 import Qt.labs.settings 1.1
 import MapLibre 3.0
 
+//as后面的名称必须以大写开头
+import "mapview-worker.js" as TravelTimeObject
+
 
 Item {
     visible: true
@@ -497,7 +500,7 @@ Item {
                                 anchors.verticalCenter: parent.verticalCenter
                             }
                             Text {
-                                text: yahooStationShindoStr[20-index]
+                                text: yahooStationShindo[20-index].toString()
                                 visible: index%2===0
                                 height: 20*12/21
                                 color: "white"
@@ -857,7 +860,7 @@ Item {
             yahooPlaybackDeltaSec=Math.floor((Date.now()-new Date(chineseFormatDateTimeStr).getTime())/1000);
         }
         yahooStationRealtimeDataTimestampSec=0;
-        yahooStationRealtimeData=[];
+        //yahooStationRealtimeData=[];
     }
 
     function setTsunamiSettings(enabled){
@@ -1148,13 +1151,9 @@ Item {
     }
 
     function getMaxShindo(){
-        var index=stationIndexSortByShindo[0];
-        if(index===undefined)
-            return -1;
-        var shindo=yahooStationQMLItem[index].shindo;
-        if(shindo===undefined)
-            return -1;
-        return shindo;
+        var maxShindo=-3;
+        yahooStationQMLItem.forEach(item=>maxShindo=item.shindo>maxShindo?item.shindo:maxShindo);
+        return maxShindo;
     }
 
     Column{
@@ -1205,7 +1204,7 @@ Item {
                 height: 20
                 color: getYahooStationColor(maxShindo)
                 Text {
-                    text: yahooStationShindoStr[parent.maxShindo]
+                    text: yahooStationShindo[parent.maxShindo].toString()
                     font.bold: true
                     font.family: textEEWTime.font.family
                     font.pixelSize: 14
@@ -1316,6 +1315,7 @@ Item {
                     Settings{
                         property alias estimateShindo: checkEstimateEpicenter.checked
                     }
+                    onTriggered: sendMapviewWorkerMessage({type:"setEnableEstepi",data:checked})
                 }
                 MenuItem{
                     text: qsTr("NIED Station &Playback")
@@ -1396,18 +1396,18 @@ Item {
                         onPaint: {
                             var ctx = getContext("2d");
                             ctx.fillStyle=getYahooStationColor(index);
-                            var dx = Math.max(1,width/yahooStationRealtimeDataMaxLength);//必须至少1像素，否则会因小数四舍五入造成图像不移动的情况（dx看起来=0）
+                            var dx = 1//必须至少1像素，否则会因小数四舍五入造成图像不移动的情况（dx看起来=0）
                             ctx.clearRect(0,0,width,height);
                             if(imgData){
                                 ctx.drawImage(imgData,-dx,0);
                             }
-                            for(var iStation=0;iStation<yahooStationRealtimeData.length;iStation++){
-                                var stationData=yahooStationRealtimeData[stationIndexSortByLatitude[iStation]];
-                                if(index===stationData[stationData.length-1]){
+                            for(var iStation=0;iStation<yahooStationQMLItem.length;iStation++){
+                                var stationData=yahooStationQMLItem[stationIndexSortByLatitude[iStation]];
+                                if(index===stationData.shindo){
                                     var stationCfg=detailedYahooStationData.items[iStation];
                                     var lat=stationCfg.lat;
-                                    ctx.fillRect(width-dx, height-height*iStation/yahooStationRealtimeData.length,
-                                                 dx, Math.max(1,height/yahooStationRealtimeData.length));
+                                    ctx.fillRect(width-dx, height-height*iStation/yahooStationQMLItem.length,
+                                                 dx, Math.max(1,height/yahooStationQMLItem.length));
                                 }
                             }
                         }
@@ -1486,7 +1486,7 @@ Item {
             Rectangle{
                 width: 50
                 height: niedStrongShakeCount.height
-                color: niedStrongShakeCount.text>(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))/500?getYahooStationColor(12):"transparent"
+                color: niedStrongShakeCount.text>(yahooStationQMLItem.length-parseInt(niedOtherShakeCount.text))/500?getYahooStationColor(12):"transparent"
                 Text {
                     id: niedStrongShakeCount
                     anchors.centerIn: parent
@@ -1509,7 +1509,7 @@ Item {
             Rectangle{
                 width: 50
                 height: niedMidShakeCount.height
-                color: niedMidShakeCount.text>(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))/200?getYahooStationColor(8):"transparent"
+                color: niedMidShakeCount.text>(yahooStationQMLItem.length-parseInt(niedOtherShakeCount.text))/200?getYahooStationColor(8):"transparent"
                 Text {
                     id: niedMidShakeCount
                     anchors.centerIn: parent
@@ -1532,7 +1532,7 @@ Item {
             Rectangle{
                 width: 50
                 height: niedWeakShakeCount.height
-                color: niedWeakShakeCount.text>(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))/100?getYahooStationColor(6):"transparent"
+                color: niedWeakShakeCount.text>(yahooStationQMLItem.length-parseInt(niedOtherShakeCount.text))/100?getYahooStationColor(6):"transparent"
                 Text {
                     id: niedWeakShakeCount
                     anchors.centerIn: parent
@@ -1556,7 +1556,7 @@ Item {
             Rectangle{
                 width: 50
                 height: niedNoShakeCount.height
-                color: niedNoShakeCount.text<(yahooStationRealtimeData.length-parseInt(niedOtherShakeCount.text))*99/100?getYahooStationColor(0):"transparent"
+                color: niedNoShakeCount.text<(yahooStationQMLItem.length-parseInt(niedOtherShakeCount.text))*99/100?getYahooStationColor(0):"transparent"
                 Text {
                     id: niedNoShakeCount
                     anchors.centerIn: parent
@@ -1600,12 +1600,39 @@ Item {
 
     WorkerScript{
         id: mapviewWorker
-        source: "mapview-worker.mjs"
+        //https://doc.qt.io/archives/qt-5.15/qml-qtqml-workerscript-workerscript.html
+        source: "file:mapview-worker.js"
         onMessage: onMapviewWorkerMessage(messageObject)
+        Component.onCompleted: {
+            sendMapviewWorkerMessage({type:"WorkerLoadComplete",data:""});
+        }
+    }
+
+    Timer{
+        id: timerCheckWorkerLoaded
+        interval: 5000
+        repeat: false
+        running: true
+        onTriggered:{
+            //我也没想到Qt的Bug这么多
+            showWarningCenter(true,"请将<font color='#def'>mapview-worker.js</font>下载到本地并放在与exe文件相同的目录下。<br>"+
+            "Please download “<font color='#def'>mapview-worker.js</font>” and place it in the same path as the exe file.<br>"+
+            "<font color='#def'>mapview-worker.js</font>をダウンロードし、exeファイルと同じパスに置いてください。");
+        }
     }
 
     function onMapviewWorkerMessage(messageObject){
-        //
+        switch(messageObject.type){
+        case "WorkerInit":
+            timerCheckWorkerLoaded.stop();
+            break;
+        case "showMessage":
+            showWarningCenter(true, messageObject.data);
+            break;
+        case "estimateEpicenterResult":
+            setEstimateQMLMark(messageObject.data);
+            break;
+        }
     }
 
     function sendMapviewWorkerMessage(obj){
@@ -1622,21 +1649,18 @@ Item {
 
     function calcNiedCounter(){
         var n=0,w=0,m=0,s=0,o=0;
-        for(var i=0;i<yahooStationRealtimeData.length;i++){
-            var stationData=yahooStationRealtimeData[i];
-            if(stationData.length>0){
-                var intensity=stationData[stationData.length-1];
-                if(intensity>=12)
-                    s++;
-                else if(intensity>=8)
-                    m++;
-                else if(intensity>=6)
-                    w++;
-                else if(intensity>=0)
-                    n++;
-                else
-                    o++;
-            }
+        for(var i=0;i<yahooStationQMLItem.length;i++){
+            var intensity=yahooStationQMLItem[i].shindo;
+            if(intensity>=12)
+                s++;
+            else if(intensity>=8)
+                m++;
+            else if(intensity>=6)
+                w++;
+            else if(intensity>=0)
+                n++;
+            else
+                o++;
         }
         niedStrongShakeCount.text=s.toString();
         niedMidShakeCount.text=m.toString();
@@ -1812,21 +1836,21 @@ Item {
     property var niedStationData: ({})
     //二维数组，存储雅虎震度数据，用0-20表示，-1表示当前时间没有数据
     //[[测站1数据], [测站2数据], ...]
-    property var yahooStationRealtimeData: []
+    //property var yahooStationRealtimeData: []
     //每个测站存储最近的30条数据，超过30条则删除最早的数据
-    property var yahooStationRealtimeDataMaxLength: 300
+    //property var yahooStationRealtimeDataMaxLength: 300
     property var yahooStationRealtimeDataTimestampSec: 0
     property var yahooStationQueryIntervalSec: 1
     property var yahooStationQueryAccumulatedDelaySec: 0
     property var yahooStationQMLItem: []
-    property var yahooStationShindoStr: [
-        "-3", "-2.5", "-2", "-1.5", "-1", "-0.5", "0", "0.5",
-        "1", "1.5", "2", "2.5", "3", "3.5", "4", "4.5",
-        "5", "5.5", "6", "6.5", "7"
+    property var yahooStationShindo: [
+        -3, -2.5, -2, -1.5, -1, -0.5, 0, 0.5,
+        1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5,
+        5, 5.5, 6, 6.5, 7
     ]
     property var yahooPlaybackDeltaSec: 0
     property var stationIndexGrid: [] //测站按[整数纬度+90][整数经度+180][测站列表]划分的索引阵列
-    property var stationIndexSortByShindo: [] //测站索引按震度大到小排序
+    //property var stationIndexSortByShindo: [] //测站索引按震度大到小排序
     property var gridsThatHaveStationLatLng: null //有测站的格子（不重复的集合，(整数纬度+90)*65536+(整数经度+180)）
     property var uriSvgEstimateEpicenter: 'estepi.svg'
     property var yahooStationMinDetectShindo: 7
@@ -1917,17 +1941,18 @@ Item {
                         });
                     }
                 }
-                stationIndexSortByShindo=[];
+                sendMapviewWorkerMessage({type:"setStationConfig", data:detailedYahooStationData.items,estepi:checkEstimateEpicenter.checked});
+                //stationIndexSortByShindo=[];
                 stationIndexSortByLatitude=[];
                 for(i=0;i<detailedYahooStationData.items.length;i++){
-                    stationIndexSortByShindo.push(i);
+                    //stationIndexSortByShindo.push(i);
                     stationIndexSortByLatitude.push(i);
                 }
                 stationIndexSortByLatitude.sort(function(a,b){
                     return detailedYahooStationData.items[a].lat-detailedYahooStationData.items[b].lat;
                 });
                 _recreateYahooStationQMLItem();
-                rearrangeStationIndexGrid();
+                //rearrangeStationIndexGrid();
                 yahooStationDataTimer.start();
             }
         };
@@ -1946,7 +1971,7 @@ Item {
             var item=Qt.createQmlObject('import QtLocation 5.14;import QtQuick 2.14;'+
                 'MapQuickItem {property var shindo:-1;z:shindo;sourceItem:Rectangle{id:dot;width:5+Math.max(0,mapView.zoomLevel-8)*5;height:width;'+
                 'color:getYahooStationColor(shindo);radius:width/2;anchors.centerIn:parent;'+
-                'Text{text:"'+itemData.name+':"+yahooStationShindoStr[shindo];font.family:textEEWTime.font.family;font.pixelSize:14;font.bold:true;'+
+                'Text{text:"'+itemData.name+':"+yahooStationShindo[shindo];font.family:textEEWTime.font.family;font.pixelSize:14;font.bold:true;'+
                 'style:Text.Outline;color:"white";anchors.horizontalCenter:parent.horizontalCenter;anchors.top:parent.bottom;'+
                 'visible:mapView.zoomLevel>=9&&parent.color.a>0}}}',yahooStationMarkMapView);
             item.coordinate=QtPositioning.coordinate(itemData.lat,itemData.lon);
@@ -1983,7 +2008,7 @@ Item {
     function releaseNiedStation(){
         niedStationData={};
         detailedYahooStationData={};
-        yahooStationRealtimeData=[];
+        //yahooStationRealtimeData=[];
         yahooStationRealtimeDataTimestampSec=0;
         yahooStationDataTimer.stop();
         for(var i=0;i<yahooStationQMLItem.length;i++){
@@ -2053,34 +2078,35 @@ Item {
                     //站点列表发生变化，重新加载
                     _loadYahooStation();
                 }else if(data.realTimeData!==null){
+                    var newRealtimeData=[];//新增数据，二维数组
                     var tsSec=Math.floor(new Date(data.realTimeData.dataTime).getTime()/1000);
                     var delayCount=yahooStationRealtimeDataTimestampSec===0?0:Math.round((tsSec-yahooStationRealtimeDataTimestampSec)/yahooStationQueryIntervalSec-1);
                     yahooStationRealtimeDataTimestampSec=tsSec;
                     var intensityStr=data.realTimeData.intensity;
                     var stationIntensityList=intensityStr.split("");
                     for(var i=0;i<stationIntensityList.length;i++){
-                        if(yahooStationRealtimeData[i]===undefined){
-                            yahooStationRealtimeData[i]=[];
-                        }
+                        newRealtimeData[i]=[];
                         // 根据delayCount填充数据
                         for(var j=0;j<delayCount;j++){
-                            yahooStationRealtimeData[i].push(-1);
+                            newRealtimeData[i].push(null);
                         }
                         var yahooInt=_yahooNumIntFromChar(stationIntensityList[i]);
-                        yahooStationRealtimeData[i].push(yahooInt);
+                        newRealtimeData[i].push(yahooStationShindo[yahooInt]);
                         // 限制数据长度
-                        while(yahooStationRealtimeData[i].length > yahooStationRealtimeDataMaxLength){
-                            yahooStationRealtimeData[i].shift();
-                        }
+                        //20261212更新：主线程不再管理数据长度
+                        //while(yahooStationRealtimeData[i].length > yahooStationRealtimeDataMaxLength){
+                        //    yahooStationRealtimeData[i].shift();
+                        //}
                         yahooStationQMLItem[i].shindo=yahooInt; //根据震度调整显示层级，震度越大越靠上
                     }
-                    stationIndexSortByShindo.sort(function(a,b){
-                        return yahooStationQMLItem[b].shindo-yahooStationQMLItem[a].shindo;
-                    });
+                    sendMapviewWorkerMessage({type:"appendRealtimeData",data:newRealtimeData,ts:yahooStationRealtimeDataTimestampSec});
+                    //stationIndexSortByShindo.sort(function(a,b){
+                    //    return yahooStationQMLItem[b].shindo-yahooStationQMLItem[a].shindo;
+                    //});
                     rcMaxShindoIndicator.maxShindo=getMaxShindo();
                     updateNIEDTime(yahooStationRealtimeDataTimestampSec);
-                    if(checkShowNiedStations.checked&&checkEstimateEpicenter.checked)
-                        estimateEpicenter();
+                    //if(checkShowNiedStations.checked&&checkEstimateEpicenter.checked)
+                    //    estimateEpicenter();
                     if(gridNiedCounter.visible)
                         calcNiedCounter();
                     if(niedFlowCanvas.visible)
@@ -2097,13 +2123,13 @@ Item {
         xhr.send();
     }
 
-    Loader {
-        id: travelTimeLoader
-        source: "TravelTime.qml"
-    }
+    //Loader {
+    //    id: travelTimeLoader
+    //    source: "TravelTime.qml"
+    //}
 
     function getTravelTimeObject(){
-        return travelTimeLoader.children[0];
+        return TravelTimeObject;
     }
 
     function calcSurfaceDistanceKm(lat1,lon1,lat2,lon2){
@@ -2259,10 +2285,11 @@ Item {
     //由于计算量大，最好放到子线程中去算
     function estimateEpicenter(){
         //有EEW时不推算
-        if(eewCircleMapView.mapItems.length>0){
-            setEstimateQMLMark([]);
-            return;
-        }
+        //20261212更新：改成有EEW时也推算但不跳转
+        //if(eewCircleMapView.mapItems.length>0){
+        //    setEstimateQMLMark([]);
+        //    return;
+        //}
         //1.先判断是否达到检测条件（存在同一格子内至少3点或全部检出震度1（雅虎震度8）以上）
         //举例：（北京时间）2026-04-24 08:44:10-08:44:50单点震度7不应检出
         //2026-04-20 15:52:55-16:02:57有警报检出(2026-04-20 15:53:15)
@@ -2790,11 +2817,11 @@ Item {
             var sl=(3+1.5*Math.exp(0.25*calcMaxInt(loc[4],loc[2])))*5;
             if(estimateQMLMarkList[i]===undefined){
                 estimateQMLMarkList[i]=Qt.createQmlObject('import QtLocation 5.14;import QtQuick 2.14;'+
-                    'MapQuickItem {property var magnitude:0;property var depth:0;property var dvar:0;property var rms:0;property var sl:1;property var eqtime:0;'+
+                    'MapQuickItem {property var magnitude:0;property var depth:0;property var dvar:0;property var rms:0;property var sl:1;property var eqtime:0;property var note:"";'+
                     'anchorPoint.x:img.width/2;anchorPoint.y:img.height/2;'+
                     'sourceItem:Rectangle{anchors.centerIn:parent;'+
                     'Image{id:img;width:sl;height:width;source:\''+uriSvgEstimateEpicenter+'\';mipmap:true}'+
-                    'Text{text:new Date(eqtime*1000).toTimeString().substr(0,8)+" M"+magnitude.toFixed(1)+" "+Math.round(depth)+"km\nD="+dvar.toFixed(2)+" R="+rms.toFixed(2);font.family:textEEWTime.font.family;font.pixelSize:14;font.bold:true;'+
+                    'Text{text:new Date(eqtime*1000).toTimeString().substr(0,8)+" M"+magnitude.toFixed(1)+" "+Math.round(depth)+"km\nD="+dvar.toFixed(2)+" R="+rms.toFixed(2)+(note?"\n"+note:"");font.family:textEEWTime.font.family;font.pixelSize:14;font.bold:true;'+
                     'style:Text.Outline;color:"white";anchors.horizontalCenter:img.horizontalCenter;anchors.top:img.bottom}}}',estimateEpicenterMapView);
                 estimateEpicenterMapView.addMapItem(estimateQMLMarkList[i]);
             }
@@ -2805,6 +2832,7 @@ Item {
             estimateQMLMarkList[i].rms=loc[6];
             estimateQMLMarkList[i].eqtime=loc[3];
             estimateQMLMarkList[i].coordinate=QtPositioning.coordinate(loc[0],loc[1]);
+            estimateQMLMarkList[i].note=loc[7];
 
             if(estEpiPWaveQMLItem[i]===undefined){
                 estEpiPWaveQMLItem[i]=Qt.createQmlObject('import QtLocation 5.14; MapCircle{'+
@@ -2866,7 +2894,10 @@ Item {
                 //启动计算震波的计时器
                 timerEstEpiWave.start();
             }
-            fitViewportToEstimateEpicenter();
+            //有EEW时不跳转视图
+            if(eewCircleMapView.mapItems.length===0){
+                fitViewportToEstimateEpicenter();
+            }
         }
         estEpiLastEpiCount=minimumVarianceLocationList.length;
     }
