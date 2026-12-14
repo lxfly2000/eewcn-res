@@ -32,12 +32,12 @@ function history_onsuccess(str_response){
     var original=JSON.parse(str_response);
     var shuju_array=[];
     for(var k in original){
-        var item=original[k];
+        var item=original[k][0];
         shuju_array.push({
             id:k,
-            O_TIME:item.originTime.substr(0,19).replaceAll("/","-"),
-            EPI_LAT:item.latitude,
-            EPI_LON:item.longitude,
+            O_TIME:item.originTime.substr(0,19).replace(/\//g,"-"),
+            EPI_LAT:item.latitude.toString(),
+            EPI_LON:item.longitude.toString(),
             EPI_DEPTH:parseFloat(item.depth),
             AUTO_FLAG:"M",
             EQ_TYPE:"M",

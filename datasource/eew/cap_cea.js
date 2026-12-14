@@ -29,6 +29,7 @@ function eew_postdata(){return "";}
 function eew_onsuccess(str_response){
     var json=JSON.parse(str_response);
     for(var k in json){
+        var original=json[k][0];
         var converted={
             eventId:k,
             updates:original.serial,

@@ -43,7 +43,7 @@ function history_onsuccess(str_response){
     var original=JSON.parse(str_response);
     var shuju_array=[];
     for(var k in original){
-        var item=original[k];
+        var item=original[k][0];
         shuju_array.push({
             id:k,
             O_TIME:item.originTime,

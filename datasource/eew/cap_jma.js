@@ -27,6 +27,7 @@ function eew_postdata(){return "";}
 function eew_onsuccess(str_response){
     var json=JSON.parse(str_response);
     for(var k in json){
+        var original=json[k][0];
         var converted={
             eventId:k,
             updates:parseInt(original.serial),
@@ -35,7 +36,7 @@ function eew_onsuccess(str_response){
             depth:parseFloat(original.depth),
             epicenter:original.location,
             startAt:fmt_to_msts(original.originTime.substr(0,19)+" UTC+9"),//注意时区问题
-            magnitude:parseFloat(original.Magunitude),//Magunitude到底是什么意思呢
+            magnitude:parseFloat(original.magnitude),
             ttsepicenter:original.location
         };
         if(original.is_warn=="true"){
