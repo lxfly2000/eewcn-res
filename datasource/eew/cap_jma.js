@@ -1,7 +1,7 @@
 //===========预警获取函数==============
 
 //指定一个URL，若不想使用脚本的预警或地震历史功能请将相应的URL指定为空字符串，即""
-function eew_url(){return "https://api.capquake.top/v2/jma_eew";}
+function eew_url(){return "https://api.capquake.top/v3/jma_eew";}
 
 //指定请求方式，"get"或"post"等，还可指定为"websocket"使用WebSocket连接（此时URL应为ws或wss协议）
 function eew_method(){return "get";}
@@ -27,31 +27,27 @@ function eew_postdata(){return "";}
 function eew_onsuccess(str_response){
     var json=JSON.parse(str_response);
     for(var k in json){
-        var k_parts=k.split("#");
-        var eventId=k_parts[0];
-        var updates=parseInt(k_parts[1]);
-        var original=json[k];
         var converted={
-            eventId:eventId,
-            updates:updates,
-            latitude:parseFloat(original.Latitude),
-            longitude:parseFloat(original.Longitude),
-            depth:parseFloat(original.Depth),
-            epicenter:original.Hypocenter,
+            eventId:k,
+            updates:parseInt(original.serial),
+            latitude:parseFloat(original.latitude),
+            longitude:parseFloat(original.longitude),
+            depth:parseFloat(original.depth),
+            epicenter:original.location,
             startAt:fmt_to_msts(original.originTime.substr(0,19)+" UTC+9"),//注意时区问题
             magnitude:parseFloat(original.Magunitude),//Magunitude到底是什么意思呢
-            ttsepicenter:original.Hypocenter
+            ttsepicenter:original.location
         };
-        if(original.isWarn=="true"){
+        if(original.is_warn=="true"){
             converted.epicenter="<font color=\"red\">"+converted.epicenter+"</font>";
         }
-        if(original.isFinal=="true"){
+        if(original.is_final=="true"){
             converted.epicenter+="(最終報)";
         }
-        if(original.isCancel=="true"){
+        if(original.is_cancel=="true"){
             converted.epicenter+="(取消)";
         }
-        converted.epicenter="<b>["+shindo_str(original.MaxIntensity)+"]</b> "+converted.epicenter;
+        converted.epicenter="<b>["+shindo_str(original.max_intensity)+"]</b> "+converted.epicenter;
         return {data:[converted]};
     }
     return {data:[]};
@@ -61,7 +57,7 @@ function eew_onsuccess(str_response){
 function eew_onfail(num_errorcode){logger.error("eew_onfail: "+num_errorcode);}
 
 //根据URL判断该URL返回的是否为EEW数据，使用WebSocket时此函数不会被调用
-function is_eew_data(url){return url==="https://api.capquake.top/v2/jma_eew";}
+function is_eew_data(url){return url==="https://api.capquake.top/v3/jma_eew";}
 
 var last_report_data=null;
 function eew_onreport(str_data){

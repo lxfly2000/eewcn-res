@@ -11,7 +11,7 @@ function is_eew_data(url){return url==="";}
 
 //=========地震历史数据获取函数=============
 
-function history_url(){return "https://api.capquake.top/v2/jma_report";}
+function history_url(){return "https://api.capquake.top/v3/jma_report";}
 function history_method(){return "get";}
 function history_header(){return {/*"Accept":"application/json"*/};}
 function history_postdata(){return "";}
@@ -46,7 +46,7 @@ function history_onsuccess(str_response){
         var item=original[k];
         shuju_array.push({
             id:k,
-            O_TIME:item.origin_time,
+            O_TIME:item.originTime,
             EPI_LAT:item.hypocenter.lat.toString(),
             EPI_LON:item.hypocenter.lon.toString(),
             EPI_DEPTH:item.hypocenter.depth_km,
@@ -62,7 +62,7 @@ function history_onsuccess(str_response){
 function history_onfail(num_errorcode){logger.error("history_onfail: "+num_errorcode);}
 
 //根据URL判断该URL返回的是否为地震历史数据
-function is_history_data(url){return url==="https://api.capquake.top/v2/jma_report";}
+function is_history_data(url){return url==="https://api.capquake.top/v3/jma_report";}
 
 function history_onreport(str_data){
     var data=JSON.parse(str_data);
