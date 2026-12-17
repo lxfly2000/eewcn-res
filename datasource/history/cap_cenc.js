@@ -11,7 +11,7 @@ function is_eew_data(url){return url==="";}
 
 //=========地震历史数据获取函数=============
 
-function history_url(){return "https://api.capquake.top/v2/cenc";}
+function history_url(){return "https://api.capquake.top/v3/cenc";}
 function history_method(){return "get";}
 function history_header(){return {/*"Accept":"application/json"*/};}
 function history_postdata(){return "";}
@@ -32,12 +32,12 @@ function history_onsuccess(str_response){
     var original=JSON.parse(str_response);
     var shuju_array=[];
     for(var k in original){
-        var item=original[k];
+        var item=original[k][0];
         shuju_array.push({
             id:k,
-            O_TIME:item.time,
-            EPI_LAT:item.latitude,
-            EPI_LON:item.longitude,
+            O_TIME:item.originTime.substr(0,19).replace(/\//g,"-"),
+            EPI_LAT:item.latitude.toString(),
+            EPI_LON:item.longitude.toString(),
             EPI_DEPTH:parseFloat(item.depth),
             AUTO_FLAG:"M",
             EQ_TYPE:"M",
@@ -51,7 +51,7 @@ function history_onsuccess(str_response){
 function history_onfail(num_errorcode){logger.error("history_onfail: "+num_errorcode);}
 
 //根据URL判断该URL返回的是否为地震历史数据
-function is_history_data(url){return url==="https://api.capquake.top/v2/cenc";}
+function is_history_data(url){return url==="https://api.capquake.top/v3/cenc";}
 
 function history_onreport(str_data){
     var data=JSON.parse(str_data);
