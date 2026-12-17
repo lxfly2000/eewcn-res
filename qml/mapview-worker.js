@@ -22,10 +22,15 @@ function sendMainThreadMessage(obj){
 }
 
 //参数：震源推算的结果数组
-//[[lat(deg),lon(deg),depth(km),time(时间戳sec),mag,var,rmse,note],
+//[[lat(deg),lon(deg),depth(km),time(时间戳sec),mag,var,rmse,note,...]],
 // ...]
-function sendEstimateEpicenterResult(epicenterList){
-    sendMainThreadMessage({type:"estimateEpicenterResult",data:epicenterList});
+function sendEstimateEpicenterResult(epicenterList,detectedStationList,playSoundUrl){
+    sendMainThreadMessage({
+        type:"estimateEpicenterResult",
+        data:epicenterList,
+        detectedStationList:detectedStationList,
+        playSoundUrl:playSoundUrl
+    });
 }
 
 function showMessage(msg){
@@ -35,7 +40,7 @@ function showMessage(msg){
 function setEnableEstepi(b){
     enableEstimateEpicenter=b;//true/false
     if(!enableEstimateEpicenter){
-        sendEstimateEpicenterResult([]);
+        sendEstimateEpicenterResult(lastEstepiList=[],stationStatusList.map(e=>e.isDetected?e.detectedBeginShakingTimeSec:0),null);
     }
 }
 
@@ -44,20 +49,76 @@ var enableEstimateEpicenter=true;
 //测站的经纬度等配置（注意此处的高度单位是米）
 //[{lat:###(deg),lon:###(deg),name:"...",elevation:###(m),depth:###(m)},...]
 var stationConfigsList=[];
+//[{记录实时震度，摇晃检测数，检出时间等信息},...]
+var stationStatusList=[];
+
+var stationIndexLatLonGridsData={
+    grids:[],
+    put:function(lat,lon,index){
+        var latIndex=Math.floor(lat+90);
+        var lonIndex=Math.floor(lon+180);
+        if(!this.grids[latIndex])
+            this.grids[latIndex]=[];
+        if(!this.grids[latIndex][lonIndex])
+            this.grids[latIndex][lonIndex]=[];
+        this.grids[latIndex][lonIndex].push(index);
+    },
+    get:function(lat,lon){
+        var latIndex=Math.floor(lat+90);
+        var lonIndex=Math.floor(lon+180);
+        if(this.grids[latIndex]&&this.grids[latIndex][lonIndex])
+            return this.grids[latIndex][lonIndex];
+        return [];
+    },
+    detectedCount:function(lat,lon){
+        var arr=this.get(lat,lon);
+        if(!arr)
+            return 0;
+        var count=0;
+        for(var i=0;i<arr.length;i++){
+            if(stationStatusList[arr[i]].isDetected)
+                count++;
+        }
+        return count;
+    }
+};
 
 //清空并重新设置测站列表
 function setStationConfig(data){
     stationConfigsList=data;
-    stationRealtimeData=[];
+    stationStatusList=[];
     for(var i=0;i<stationConfigsList.length;i++){
-        stationRealtimeData.push([]);
+        stationStatusList.push({
+            realtimeData:[],//震度列表，实际的震度数值[-3.0, 7.0](精度0.5)，可能有null表示这个时间未收到数据
+            backgroundRealtimeData:[],//背景震度数据
+            shindoAscendingCount:0,//摇晃检测计数
+            detectedBeginShakingTimeSec:0,//检出摇晃开始时间（秒）
+            detectedEndShakingTimeSec:0,//检出摇晃结束时间（秒）
+            detectedShakingPeakShindo:-3,//检出摇晃的最大震度
+            isDetected:false,
+        });
+        stationIndexLatLonGridsData.put(stationConfigsList[i].lat,stationConfigsList[i].lon,i);
     }
-    //TODO:计算其他信息
+    //计算其他信息
 }
 
-//二维数组，实际的震度数值[-3.0, 7.0](精度0.5)，可能有null表示这个时间未收到数据
-var stationRealtimeData=[];
-var stationRealtimeDataMaxLength=300;
+function getDetectedStationIndexList(){
+    var arr=[];
+    for(var i=0;i<stationStatusList.length;i++){
+        if(stationStatusList[i].isDetected){
+            arr.push(i);
+        }
+    }
+    return arr;
+}
+
+//获取某个测站的背景震度（中位数）
+function getStationBackgroundShindo(iStation){
+    return median(stationStatusList[iStation].backgroundRealtimeData);
+}
+
+//二维数组，此处不能用const，值会变成0，不知道为啥
+var stationRealtimeDataMaxLength=300;//数据存储长度（秒），可按需修改
 var stationRealtimeDataTimestampSec=0;
 
 //data:[[shindo1,shindo2,...],
@@ -65,22 +126,286 @@ var stationRealtimeDataTimestampSec=0;
 //      ...]
 function appendRealtimeData(data,ts){
     stationRealtimeDataTimestampSec=ts;
-    for(var i=0;i<stationRealtimeData.length;i++){
-        if(i<data.length){
-            stationRealtimeData[i].push(...data[i]);
-            while(stationRealtimeData[i].length>stationRealtimeDataMaxLength){
-                stationRealtimeData[i].shift();
+    for(var i=0;i<stationStatusList.length&&i<data.length;i++){
+        for(var iData=0;iData<data[i].length;iData++){
+            if(data[i][iData]==null){
+                //用最后一个值填充（假设最后一个值不为null）
+                if(stationStatusList[i].realtimeData.length>0){
+                    stationStatusList[i].realtimeData.push(stationStatusList[i].realtimeData[stationStatusList[i].realtimeData.length-1]);
+                }
+                //如果长度为0，说明还没有存储任何数据，可直接忽略这个null值
+            }else{
+                stationStatusList[i].realtimeData.push(data[i][iData]);
+            }
+        }
+        while(stationStatusList[i].realtimeData.length>stationRealtimeDataMaxLength){
+            stationStatusList[i].realtimeData.shift();
+        }
+    }
+    if(enableEstimateEpicenter)
+        estimateEpicenter();
+    //填充平常状态下的背景震度数据
+    for(i=0;i<stationStatusList.length&&i<data.length;i++){
+        var rd=stationStatusList[i].realtimeData;
+        var brd=stationStatusList[i].backgroundRealtimeData;
+        if(!stationStatusList[i].isDetected){
+            for(iData=data[i].length;iData>0;iData--){
+                brd.push(rd[rd.length-iData]);
+            }
+            while(brd.length>stationRealtimeDataMaxLength){
+                brd.shift();
             }
         }
     }
-    if(enableEstimateEpicenter&&data[0][data[0].length-1]!=null)
-        estimateEpicenter();
 }
+
+var lastEstepiList=[];
 
 function estimateEpicenter(){
-    //TODO:震源推算
+    //震源推算
+    //1.摇晃检测计数
+    if(stationStatusList[0].realtimeData.length<3)
+        return;
+    var estimationStartMsts=Date.now();
+    for(var iStation=0;iStation<stationStatusList.length;iStation++){
+        var stationBackgroundShindo=getStationBackgroundShindo(iStation);
+        var rd=stationStatusList[iStation].realtimeData;
+        stationStatusList[iStation].shindoAscendingCount=0;
+        for(var iData=rd.length-1;iData>0;iData--){
+            //测站震度变化达到相对背景震度+2度以上且呈上升趋势，或背景震度+3
+            if(rd[iData]-stationBackgroundShindo>=2&&rd[iData-1]<=rd[iData]&&(iData===rd.length-1||rd[iData]<rd[rd.length-1])||rd[iData]-stationBackgroundShindo>=3){
+                stationStatusList[iStation].shindoAscendingCount++;
+            }else{
+                break;
+            }
+        }
+        if(stationStatusList[iStation].shindoAscendingCount>=2){
+            //检测计数达到2
+            //处理摇晃检测结果
+            if(!stationStatusList[iStation].isDetected){
+                stationStatusList[iStation].detectedBeginShakingTimeSec=stationRealtimeDataTimestampSec-stationStatusList[iStation].shindoAscendingCount+1;
+            }
+            stationStatusList[iStation].detectedEndShakingTimeSec=stationRealtimeDataTimestampSec;
+            stationStatusList[iStation].detectedShakingPeakShindo=Math.max(stationStatusList[iStation].detectedShakingPeakShindo,rd[rd.length-1]);
+            stationStatusList[iStation].isDetected=true;
+        /*}else if(stationStatusList[iStation].isDetected){
+            //已经处于摇晃状态
+            if(rd[rd.length-1]>=stationStatusList[iStation].detectedShakingPeakShindo){
+                //保持峰值震度或以上
+                stationStatusList[iStation].detectedShakingPeakShindo=rd[rd.length-1];
+                stationStatusList[iStation].detectedEndShakingTimeSec=stationRealtimeDataTimestampSec;
+            }*/
+        }else if(stationStatusList[iStation].isDetected&&stationStatusList[iStation].detectedEndShakingTimeSec+5<stationRealtimeDataTimestampSec){
+            //检出时间超过5秒未更新，清空检出标记
+            stationStatusList[iStation].isDetected=false;
+            stationStatusList[iStation].detectedShakingPeakShindo=-3;
+        }
+    }
+    var detectedStationIndexList=getDetectedStationIndexList();
+    //2.假设震源
+    //初始化检查测站列表
+    var estepiList=[];
+    //此处不能扔掉已经检出后因震波消失而变成未检出状态的测站
+    var needCheckStations=lastEstepiList.length>0?lastEstepiList[0][10].map((e,i)=>e||stationStatusList[i].isDetected):stationStatusList.map(e=>e.isDetected);
+    //排除异常测站，比如一个格子内只有一个测站触发且周围没触发
+    for(var i=0;i<needCheckStations.length;i++){
+        if(needCheckStations[i]){
+            var station=stationConfigsList[i];
+            if(stationIndexLatLonGridsData.detectedCount(station.lat,station.lon)<Math.min(3,stationIndexLatLonGridsData.get(station.lat,station.lon).length)&&
+            stationIndexLatLonGridsData.detectedCount(station.lat+1,station.lon)<Math.min(3,Math.max(1,stationIndexLatLonGridsData.get(station.lat+1,station.lon).length))&&
+            stationIndexLatLonGridsData.detectedCount(station.lat-1,station.lon)<Math.min(3,Math.max(1,stationIndexLatLonGridsData.get(station.lat-1,station.lon).length))&&
+            stationIndexLatLonGridsData.detectedCount(station.lat,station.lon+1)<Math.min(3,Math.max(1,stationIndexLatLonGridsData.get(station.lat,station.lon+1).length))&&
+            stationIndexLatLonGridsData.detectedCount(station.lat,station.lon-1)<Math.min(3,Math.max(1,stationIndexLatLonGridsData.get(station.lat,station.lon-1).length))){
+                needCheckStations[i]=false;
+            }
+        }
+    }
+    var shiftParams=[
+        {deltaLat:0.5,deltaLon:0.5,deltaDep:0},
+        {deltaLat:0.1,deltaLon:0.1,deltaDep:50},
+        {deltaLat:0.1,deltaLon:0.1,deltaDep:10},
+    ];
+    while(needCheckStations.some(e=>e)){
+        var earliestDetectStationIndex=stationStatusList.reduce((s,e,i)=>
+            (needCheckStations[i]&&(s===-1||stationStatusList[s].detectedBeginShakingTimeSec>e.detectedBeginShakingTimeSec))?i:s,-1);
+        if(earliestDetectStationIndex===-1)
+            break;
+        //初始化单个推算震源
+        //[lat(deg),lon(deg),depth(km),time(时间戳sec),mag,var,rmse,note]
+        var estepi=[
+            lastEstepiList.length>0?lastEstepiList[0][0]:stationConfigsList[earliestDetectStationIndex].lat,
+            lastEstepiList.length>0?lastEstepiList[0][1]:stationConfigsList[earliestDetectStationIndex].lon,
+            lastEstepiList.length>0?lastEstepiList[0][2]:10,//先假设深度为10km
+            lastEstepiList.length>0?lastEstepiList[0][3]:stationConfigsList[earliestDetectStationIndex].detectedBeginShakingTimeSec-getTravelTimeToSurfaceDistanceByTable(0,10,0),
+            0,
+            0,
+            0,
+            ""
+        ];
+        //计算误差（排除已计算的测站，并应用着未着法）
+        var err=calcError(estepi[0],estepi[1],estepi[2],needCheckStations,detectedStationIndexList,earliestDetectStationIndex);
+        //计算周围点的误差
+        //若有更小的误差点，移动estepi
+        //经纬度0.5度移动
+        for(var iShiftParam=0;iShiftParam<shiftParams.length;iShiftParam++){
+            while(true){
+                var shiftErrList=[
+                    calcError(Math.min(90,estepi[0]+shiftParams[iShiftParam].deltaLat),estepi[1],estepi[2],needCheckStations,detectedStationIndexList,earliestDetectStationIndex),//north
+                    calcError(Math.max(-90,estepi[0]-shiftParams[iShiftParam].deltaLat),estepi[1],estepi[2],needCheckStations,detectedStationIndexList,earliestDetectStationIndex),//south
+                    calcError(estepi[0],Math.max(-180,estepi[1]-shiftParams[iShiftParam].deltaLon),estepi[2],needCheckStations,detectedStationIndexList,earliestDetectStationIndex),//west
+                    calcError(estepi[0],Math.min(180,estepi[1]+shiftParams[iShiftParam].deltaLon),estepi[2],needCheckStations,detectedStationIndexList,earliestDetectStationIndex),//east
+                ];
+                //deeper&shallower
+                //必须写在一起否则无法保证顺序
+                if(shiftParams[iShiftParam].deltaDep>0){
+                    shiftErrList.push(calcError(estepi[0],estepi[1],Math.min(700,estepi[2]+shiftParams[iShiftParam].deltaDep),needCheckStations,detectedStationIndexList,earliestDetectStationIndex));
+                    shiftErrList.push(calcError(estepi[0],estepi[1],Math.max(0,estepi[2]-shiftParams[iShiftParam].deltaDep),needCheckStations,detectedStationIndexList,earliestDetectStationIndex));
+                }
+                var minShiftErrIndex=-1;
+                for(var iErr=0;iErr<shiftErrList.length;iErr++){
+                    if(shiftErrList[iErr].e<err.e){
+                        err=shiftErrList[iErr];
+                        minShiftErrIndex=iErr;
+                    }
+                }
+                if(minShiftErrIndex===-1){
+                    break;//本轮搜索结束，没有更小误差
+                }
+                switch(minShiftErrIndex){
+                case 0://north
+                    estepi[0]=Math.min(90,estepi[0]+shiftParams[iShiftParam].deltaLat);
+                    break;
+                case 1://south
+                    estepi[0]=Math.max(-90,estepi[0]-shiftParams[iShiftParam].deltaLat);
+                    break;
+                case 2://west
+                    estepi[1]=Math.max(-180,estepi[1]-shiftParams[iShiftParam].deltaLon);
+                    break;
+                case 3://east
+                    estepi[1]=Math.min(180,estepi[1]+shiftParams[iShiftParam].deltaLon);
+                    break;
+                case 4://deeper
+                    estepi[2]=Math.min(700,estepi[2]+shiftParams[iShiftParam].deltaDep);
+                    break;
+                case 5://shallower
+                    estepi[2]=Math.max(0,estepi[2]-shiftParams[iShiftParam].deltaDep);
+                    break;
+                }
+            }
+        }
+        //计算发震时间和震级
+        estepi[3]=err.t;
+        estepi[4]=calcEstimateMagnitude(estepi[0],estepi[1],estepi[2],
+            stationConfigsList[earliestDetectStationIndex].lat,
+            stationConfigsList[earliestDetectStationIndex].lon,
+            stationConfigsList[earliestDetectStationIndex].depth/1000,
+            stationStatusList[earliestDetectStationIndex].detectedShakingPeakShindo);
+        //计算最终误差
+        estepi[5]=err.e;
+        estepi[6]=Math.sqrt(estepi[5]/needCheckStations.filter(e=>e).length);
+        estepi[7]="";//补充说明文字
+        estepi[8]=needCheckStations.filter(e=>e).length;//待检测测站数量
+        estepi[9]=stationRealtimeDataTimestampSec;//当前震度数据时间
+        estepi[10]=needCheckStations;//待检测测站列表
+        estepi[11]=false;//当前震源未确定
+        estepi[12]=estepi[8]-(lastEstepiList.length>0?lastEstepiList[0][8]:0);//新增待检测测站数
+        estepi[13]=err.dlist;//各测站震中距
+        //参数都是瞎几把写的，别信
+        estepi[14]=10+Math.sqrt(estepi[12])*3.5;//等待新数据时间（秒）
+        //TODO:如果estepi的误差小于某个数值，则计入结果
+        if(/**TODO:误差小于某个数值 */1){
+            estepiList.push(estepi);
+            //TODO:将参与计算并符合阈值的测站去掉标记
+            //needCheckStations[...]=false
+        }
+        break;//TODO:暂时只算一个震源
+    }
+    //TODO:以下均为只算一个震源的情况
+    var estimationElapsedMsts=Date.now()-estimationStartMsts;
+    estepiList.forEach(e=>e[7]=estimationElapsedMsts+"ms "+e[8]);
+    //跨时间比较决定是否更新结果
+    if(estepiList.length>0&&(lastEstepiList.length===0||!lastEstepiList[0][11]&&(estepiList[0][6]<lastEstepiList[0][6]||lastEstepiList[0][12]<estepiList[0][12]))){
+        sendEstimateEpicenterResult(estepiList,stationStatusList.map(e=>e.isDetected?e.detectedBeginShakingTimeSec:0),
+        estepiList.length>0&&lastEstepiList.length===0?"https://lxfly2000.github.io/eewcn-res/ef1.wav":null);
+        lastEstepiList=estepiList;
+    }else if(lastEstepiList.length>0&&lastEstepiList[0][9]+lastEstepiList[0][14]<stationRealtimeDataTimestampSec&&!lastEstepiList[0][11]){
+        lastEstepiList[0][11]=true;//当前震源已确定
+        lastEstepiList[0][7]+=" OK";
+        sendEstimateEpicenterResult(lastEstepiList,stationStatusList.map(e=>e.isDetected?e.detectedBeginShakingTimeSec:0),null);
+    }else if(lastEstepiList.length>0&&lastEstepiList[0][9]+30<stationRealtimeDataTimestampSec&&estepiList.length===0){
+        sendEstimateEpicenterResult(lastEstepiList=[],stationStatusList.map(e=>e.isDetected?e.detectedBeginShakingTimeSec:0),null);
+    }else{
+        lastEstepiList[0][12]=estepiList[0][12];
+        sendEstimateEpicenterResult(lastEstepiList,stationStatusList.map(e=>e.isDetected?e.detectedBeginShakingTimeSec:0),null);
+    }
 }
 
+//计算推定震源的加权平方误差
+function calcError(lat,lon,dep,needCheckList,detectedStationIndexList,earliestDetectedStationIndex){
+    var sumError=0;
+    //记录假定震中距
+    var stationEpiDistance=stationConfigsList.map(e=>surfaceDistanceKm(lat,lon,e.lat,e.lon));
+    //记录各站反推的发震时间
+    var stationQuakeTimeListP=stationStatusList.map((e,i)=>needCheckList[i]?e.detectedBeginShakingTimeSec-getTravelTimeToSurfaceDistanceByTable(0,dep,stationEpiDistance[i]):null);
+    var countNeedCheck=needCheckList.filter(e=>e).length;
+    //计算平均发震时间
+    var avgQuakeTimeSecP=stationQuakeTimeListP.reduce((s,e)=>s+(e||0),0)/countNeedCheck;
+    //计算由P波反推的发震时间到S波检出的理论走时
+    var stationDetectSWaveTimeList=stationEpiDistance.map(e=>avgQuakeTimeSecP+getTravelTimeToSurfaceDistanceByTable(1,dep,e));
+    for(var iStation=0;iStation<needCheckList.length;iStation++){
+        if(needCheckList[iStation]){
+            var stationWeightDistance=stationEpiDistance[iStation]<50?1:stationEpiDistance[earliestDetectedStationIndex]/stationEpiDistance[iStation];
+            var dtP=stationQuakeTimeListP[iStation]-avgQuakeTimeSecP;
+            //偶尔有少数测站检出时间太晚，可能是因S波或更慢的波引起的
+            //ChatGPT告诉我，JMA的测算方法中，S波的权重是P波的1/3
+            var dtS=stationStatusList[iStation].detectedBeginShakingTimeSec-stationDetectSWaveTimeList[iStation];
+            var wp=dtP*dtP;
+            var ws=dtS*dtS/3;
+            sumError+=stationWeightDistance*Math.min(wp,ws);
+        }
+    }
+    //着未着法
+    var maxEpiDistance=stationEpiDistance.reduce((s,e)=>e>s?e:s,0);
+    if(stationRealtimeDataTimestampSec-stationStatusList[earliestDetectedStationIndex].detectedBeginShakingTimeSec<3||stationRealtimeDataTimestampSec-stationStatusList[earliestDetectedStationIndex].detectedBeginShakingTimeSec<10&&
+        detectedStationIndexList.length<30){
+        for(iStation=0;iStation<stationEpiDistance.length;iStation++){
+            if(needCheckList[iStation]){
+                var station=stationConfigsList[iStation];
+                var surroundStationsIndexList=[
+                    ...stationIndexLatLonGridsData.get(station.lat+1,station.lon),//north
+                    ...stationIndexLatLonGridsData.get(station.lat-1,station.lon),//south
+                    ...stationIndexLatLonGridsData.get(station.lat,station.lon-1),//west
+                    ...stationIndexLatLonGridsData.get(station.lat,station.lon+1)//east
+                ];
+                surroundStationsIndexList.forEach(ei=>{
+                    if(stationEpiDistance[ei]<maxEpiDistance+30&&!needCheckList[ei]&&
+                        //这个是在算未检出的点的到达时间，需要现算
+                        avgQuakeTimeSecP+getTravelTimeToSurfaceDistanceByTable(0,dep,stationEpiDistance[ei])<stationRealtimeDataTimestampSec){
+                        sumError+=1;
+                    }
+                });
+            }
+        }
+    }
+    return {e:sumError,t:avgQuakeTimeSecP,dlist:stationEpiDistance};
+}
+
+function calcEstimateMagnitude(epiLat,epiLon,epiDepth,atLat,atLon,atDepth,yahooShindo){
+    //暂时不考虑测站的高度或深度atDepth
+    var niedShindo=yahooShindo;
+    //不清楚算法时采用遍历方法
+    var closestError=2147483647;
+    var closestM=0;
+    for(var m=10;m>0;m-=0.125){
+        var shindo=calcJmaShindo(m,epiDepth,epiLat,epiLon,atLat,atLon);
+        var error=Math.abs(shindo-niedShindo);
+        if(error<closestError){
+            closestError=error;
+            closestM=m;
+        }
+    }
+    return closestM;
+}
 
 //========辅助函数========
 
@@ -93,16 +418,47 @@ function median(arr){
     return sorted[mid];
 }
 
+function surfaceDistanceKm(lat1,lon1,lat2,lon2){
+    var a=(lat2-lat1)*Math.PI/180/2;
+    var b=(lon2-lon1)*Math.PI/180/2;
+    var sa=Math.sin(a);
+    var sb=Math.sin(b);
+    return 2*_rEarth*Math.asin(Math.sqrt(sa*sa+Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*sb*sb));
+}
+
+function calcLineDis(dep, dis){
+    const r = 6371;
+    const theta = dis / r;
+    const a = r - dep;
+    const lineDis = Math.sqrt(a * a + r * r - 2 * a * r * Math.cos(theta));
+    return lineDis;
+}
+
+function calcJmaShindo(mj, dep, hypoLat, hypoLng, atLocLat,atLocLng){
+    const mw = mj - 0.171;
+    const lo = Math.pow(10, 0.5 * mw - 1.85) / 2;
+    const surfaceDist = surfaceDistanceKm(hypoLat,hypoLng,atLocLat,atLocLng);
+    const lineDis = calcLineDis(dep, surfaceDist);
+    const hypoDist = lineDis - lo;
+    const x = Math.max(hypoDist, 3);
+    const pgv600 = Math.pow(10, (0.58 * mw + 0.0038 * dep - 1.29 - Math.log10(x + 0.0028 * Math.pow(10, 0.5 * mw)) - 0.002 * x));
+    const arv = 1.0;//Number(loc.arv); //不考虑地表增幅
+    const pgv400 = pgv600 * 1.307;
+    const pgv = pgv400 * arv;
+    const instShindo = 2.68 + 1.72 * Math.log10(pgv);
+    return instShindo;
+}
+
 
 //=========走时表=========
 //出于Bug、兼容性和使用方便上考虑这个东西没法拆成两个文件
 
-const _travelTime = _createTravelTime();
-const _rEarth = 6371;//km
+var _travelTime = _createTravelTime();
+var _rEarth = 6371;//km
 
 function getTravelTimeToSurfaceDistanceByLinear(waveType,depth,surfaceDistance){
     //P:7 S:5
-    const v=[7/*P km/s*/,5/*S km/s*/];
+    var v=[7/*P km/s*/,5/*S km/s*/];
     var theta=surfaceDistance/_rEarth;
     var d=_rEarth*2*Math.sin(theta/2);
     return Math.sqrt(depth*depth+d*d)/v[waveType];
@@ -111,7 +467,7 @@ function getTravelTimeToSurfaceDistanceByLinear(waveType,depth,surfaceDistance){
 //waveType:0=P 1=S
 //距离参数为地球表面弧线长度，单位km
 function getTravelTimeToSurfaceDistanceByTable(waveType,depth,surfaceDistance){
-    const keys=["p_times","s_times"];
+    var keys=["p_times","s_times"];
     var i,j;
     if(surfaceDistance<=_travelTime.jma2001.distances[_travelTime.jma2001.distances.length-1]){
         if(depth<=_travelTime.jma2001.depths[_travelTime.jma2001.depths.length-1]){
@@ -154,7 +510,7 @@ function getTravelTimeToSurfaceDistanceByTable(waveType,depth,surfaceDistance){
 
 function getTravelSurfaceDistanceByLinear(waveType,depth,sec){
     //P:7 S:5
-    const v=[7/*P km/s*/,5/*S km/s*/];
+    var v=[7/*P km/s*/,5/*S km/s*/];
     var r=sec*v[waveType];
     if(r<=depth)
         return r-depth;
@@ -162,7 +518,7 @@ function getTravelSurfaceDistanceByLinear(waveType,depth,sec){
 }
 
 function getTravelSurfaceDistanceByTable(waveType,depth,sec){
-    const keys=["p_times","s_times"];
+    var keys=["p_times","s_times"];
     //jma2001
     var usingTravelTime=-1;
     var usingDepthIndex,usingTimeIndex;
@@ -215,6 +571,8 @@ function getTravelSurfaceDistanceByTable(waveType,depth,sec){
     return getTravelSurfaceDistanceByLinear(waveType,depth,sec);
 }
 
+//走时表数据
+//JMA来源：https://www.data.jma.go.jp/eqev/data/bulletin/catalog/appendix/trtime/trt_j.html
 function _createTravelTime(){
     return {
 jma2001: {

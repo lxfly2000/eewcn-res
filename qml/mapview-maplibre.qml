@@ -10,7 +10,7 @@ import Qt.labs.settings 1.1
 import MapLibre 3.0
 
 //as后面的名称必须以大写开头
-import "mapview-worker.js" as TravelTimeObject
+//import "mapview-worker.js" as TravelTimeObject
 
 
 Item {
@@ -441,6 +441,7 @@ Item {
         transformOrigin: Item.BottomLeft
 
         Row{
+            id: rowLegendIntensities
             spacing: 2
             Column{
                 Text {
@@ -729,6 +730,93 @@ Item {
                     font.bold: true
                     anchors.verticalCenter: parent.verticalCenter
                     font.family: textLegendSWave.font.family
+                }
+            }
+        }
+    }
+
+    Row{
+        visible: checkShowEstimationGraph.checked
+        scale: getWindowZoom()
+        spacing: 2
+        anchors.left: parent.left
+        anchors.bottom: columnLegends.bottom
+        anchors.leftMargin: rowLegendIntensities.width*getWindowZoom()
+        anchors.bottomMargin: 5
+        transformOrigin: Item.BottomLeft
+        //Repeater用法：https://doc.qt.io/archives/qt-5.15/qml-qtquick-repeater.html
+        Repeater{
+            id: repeaterEstepiGraph
+            //[[lat(deg),lon(deg),depth(km),time(时间戳sec),mag,var,rmse,note,
+            //... [8]待检测测站数量
+            //... [9]当前震度数据时间
+            //... [10]待检测测站列表
+            //... [11]当前震源是否确定
+            //... [12]新增待检测测站数
+            //... [13]各测站震中距列表
+            //],...]
+            //可从detectedStationTimeList[]获取检测时间，为0表示未检测到
+            model: []//参数可用index, modelData
+            Rectangle{
+                width: 140
+                height: 120
+                color: Qt.rgba(0.2,0.2,0.2,0.5)
+                Canvas{
+                    width: parent.width
+                    height: parent.height
+                    onPaint: {
+                        //显示推算图表
+                        var epiDistanceList=modelData[13];
+                        var farestEpiDistance=epiDistanceList.reduce((s,e,i)=>modelData[10][i]?Math.max(s,e):s,0);
+                        var latestDetectTimeSec=detectedStationTimeList.reduce((s,e,i)=>modelData[10][i]?Math.max(s,e):s,0);
+                        var ctx=getContext('2d');
+                        //ctx.clearRect(0,0,width,height);
+                        ctx.strokeStyle='white';
+                        ctx.fillStyle='#cf0';
+                        var tt=getTravelTimeObject();
+                        for(var waveType=0;waveType<=1;waveType++){
+                            for(var d=0;d<farestEpiDistance;d+=10){
+                                var x=width*d/farestEpiDistance;
+                                var y=height-height*tt.getTravelTimeToSurfaceDistanceByTable(waveType,modelData[2],d)/(latestDetectTimeSec-modelData[3]);
+                                if(d===0){
+                                    ctx.moveTo(x,y);
+                                }else{
+                                    ctx.lineTo(x,y);
+                                }
+                            }
+                            ctx.stroke();
+                        }
+                        for(var i=0;i<epiDistanceList.length;i++){
+                            var x=width*epiDistanceList[i]/farestEpiDistance;
+                            var y=height-height*(detectedStationTimeList[i]-modelData[3])/(latestDetectTimeSec-modelData[3]);
+                            ctx.beginPath();
+                            ctx.arc(x,y,1,0,360);
+                            ctx.fill();
+                            ctx.closePath();
+                        }
+                    }
+                }
+                Text {
+                    text: qsTr("Time←")
+                    anchors.bottom: parent.top
+                    anchors.left: parent.left
+                    transformOrigin: Item.BottomLeft//由于需要旋转90度以实现竖直显示，它的旋转原点应在左下角
+                    font.bold: true
+                    font.family: textEEWTime.font.family
+                    font.pixelSize: 14
+                    color: "white"
+                    style: Text.Outline
+                    rotation: 90
+                }
+                Text {
+                    text: qsTr("→Distance")
+                    anchors.bottom: parent.bottom
+                    anchors.right: parent.right
+                    font.bold: true
+                    font.family: textEEWTime.font.family
+                    font.pixelSize: 14
+                    color: "white"
+                    style: Text.Outline
                 }
             }
         }
@@ -1271,7 +1359,7 @@ Item {
                 MenuItem{
                     id: checkShowNiedStations
                     checkable: true
-                    checked: true
+                    checked: false
                     text: qsTr("Show &NIED Stations")
                     Settings{
                         property alias showNiedStations: checkShowNiedStations.checked
@@ -1287,7 +1375,7 @@ Item {
                 MenuItem{
                     id: checkShowNiedCounter
                     checkable: true
-                    checked: true
+                    checked: false
                     text: qsTr("Show NIED &Counter")
                     Settings{
                         property alias showNiedCounter: checkShowNiedCounter.checked
@@ -1296,7 +1384,7 @@ Item {
                 MenuItem{
                     id: checkShowNiedFlowCanvas
                     checkable: true
-                    checked: true
+                    checked: false
                     text: qsTr("Show NIED Intensity &Flow")
                     Settings{
                         property alias showNiedIntensityFlow: checkShowNiedFlowCanvas.checked
@@ -1305,7 +1393,7 @@ Item {
                 MenuItem{
                     id: checkEstimateEpicenter
                     checkable: true
-                    checked: true
+                    checked: false
                     enabled: checkShowNiedStations.checked
                     text: qsTr("&Estimate Epicenter")
                     ToolTip.delay: 1000
@@ -1316,6 +1404,26 @@ Item {
                         property alias estimateShindo: checkEstimateEpicenter.checked
                     }
                     onTriggered: sendMapviewWorkerMessage({type:"setEnableEstepi",data:checked})
+                }
+                MenuItem {
+                    id: checkShowDetectedStations
+                    checkable: true
+                    checked: false
+                    enabled: checkShowNiedStations.checked
+                    text: qsTr("&Mark Shaking Detected Stations")
+                    Settings {
+                        property alias showDetectedStations: checkShowDetectedStations.checked
+                    }
+                }
+                MenuItem {
+                    id: checkShowEstimationGraph
+                    checkable: true
+                    checked: false
+                    enabled: checkShowNiedStations.checked
+                    text: qsTr("Show Epicenter Estimation &Graph")
+                    Settings {
+                        property alias showEstimationGraph: checkShowEstimationGraph.checked
+                    }
                 }
                 MenuItem{
                     text: qsTr("NIED Station &Playback")
@@ -1631,12 +1739,30 @@ Item {
             break;
         case "estimateEpicenterResult":
             setEstimateQMLMark(messageObject.data);
+            setEstimateGraph(messageObject.data,messageObject.detectedStationList);
+            setDetectedStations(messageObject.detectedStationList);
+            if(messageObject.playSoundUrl){
+                playSound(messageObject.playSoundUrl);
+            }
             break;
         }
     }
 
     function sendMapviewWorkerMessage(obj){
         mapviewWorker.sendMessage(obj);
+    }
+
+    property var detectedStationTimeList:[]
+
+    function setEstimateGraph(estepiList,detectedTimeList){
+        detectedStationTimeList=detectedTimeList;
+        repeaterEstepiGraph.model=estepiList;
+    }
+
+    function setDetectedStations(detectedList){
+        for(var i=0;i<detectedList.length;i++){
+            yahooStationQMLItem[i].markDetected=detectedList[i]>0;
+        }
     }
 
     function updateNiedFlow(){
@@ -1969,11 +2095,12 @@ Item {
         for(var i=0;i<detailedYahooStationData.items.length;i++){
             var itemData=detailedYahooStationData.items[i];
             var item=Qt.createQmlObject('import QtLocation 5.14;import QtQuick 2.14;'+
-                'MapQuickItem {property var shindo:-1;z:shindo;sourceItem:Rectangle{id:dot;width:5+Math.max(0,mapView.zoomLevel-8)*5;height:width;'+
+                'MapQuickItem {property var shindo:-1;z:shindo;property var markDetected:false;sourceItem:Rectangle{id:dot;width:5+Math.max(0,mapView.zoomLevel-8)*5;height:width;'+
                 'color:getYahooStationColor(shindo);radius:width/2;anchors.centerIn:parent;'+
                 'Text{text:"'+itemData.name+':"+yahooStationShindo[shindo];font.family:textEEWTime.font.family;font.pixelSize:14;font.bold:true;'+
                 'style:Text.Outline;color:"white";anchors.horizontalCenter:parent.horizontalCenter;anchors.top:parent.bottom;'+
-                'visible:mapView.zoomLevel>=9&&parent.color.a>0}}}',yahooStationMarkMapView);
+                'visible:mapView.zoomLevel>=9&&parent.color.a>0}'+
+                'Rectangle{width:parent.width+5;height:width;color:"transparent";anchors.centerIn:parent;border.width:1;border.color:"#cf0";visible:markDetected&&checkShowDetectedStations.checked;}}}',yahooStationMarkMapView);
             item.coordinate=QtPositioning.coordinate(itemData.lat,itemData.lon);
             yahooStationMarkMapView.addMapItem(item);
             yahooStationQMLItem.push(item);
@@ -2123,13 +2250,13 @@ Item {
         xhr.send();
     }
 
-    //Loader {
-    //    id: travelTimeLoader
-    //    source: "TravelTime.qml"
-    //}
+    Loader {
+        id: travelTimeLoader
+        source: "TravelTime.qml"
+    }
 
     function getTravelTimeObject(){
-        return TravelTimeObject;
+        return travelTimeLoader.children[0];
     }
 
     function calcSurfaceDistanceKm(lat1,lon1,lat2,lon2){
@@ -2883,7 +3010,7 @@ Item {
         }else{
             estimateEpicenterMapView.visible=true;
             legendEstimateEpicenter.visible=minimumVarianceLocationList.length>0;
-            eewMarkMapView.visible=minimumVarianceLocationList.length===0;
+            eewMarkMapView.visible=minimumVarianceLocationList.length===0||eewCircleMapView.mapItems.length>0;
             historyMarkMapView.visible=minimumVarianceLocationList.length===0;
             //调整视图
             if(estEpiLastEpiCount===0){
