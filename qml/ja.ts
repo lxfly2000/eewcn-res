@@ -124,12 +124,12 @@
         <translation type="unfinished">ヘルプ(&amp;H)</translation>
     </message>
     <message>
-        <location filename="mapview.qml" line="1241"/>
+        <location filename="mapview.qml" line="1115"/>
         <source>Lat←</source>
         <translation type="unfinished">緯度←</translation>
     </message>
     <message>
-        <location filename="mapview.qml" line="1253"/>
+        <location filename="mapview.qml" line="1127"/>
         <source>→Time</source>
         <translation type="unfinished">→時刻</translation>
     </message>
@@ -155,165 +155,185 @@
 <context>
     <name>mapview-maplibre</name>
     <message>
-        <location filename="mapview-maplibre.qml" line="445"/>
+        <location filename="mapview-maplibre.qml" line="449"/>
         <source>Intensity</source>
         <translation type="unfinished">烈度</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="480"/>
+        <location filename="mapview-maplibre.qml" line="484"/>
         <source>Shindo</source>
         <translation type="unfinished">震度</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="531"/>
+        <location filename="mapview-maplibre.qml" line="535"/>
         <source>Home</source>
         <translation type="unfinished">ホーム</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="553"/>
+        <location filename="mapview-maplibre.qml" line="557"/>
         <source>Earthquake Record</source>
         <translation type="unfinished">地震記録</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="575"/>
+        <location filename="mapview-maplibre.qml" line="579"/>
         <source>EEW Record</source>
         <translation type="unfinished">速報記録</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="598"/>
-        <location filename="mapview-maplibre.qml" line="933"/>
+        <location filename="mapview-maplibre.qml" line="602"/>
+        <location filename="mapview-maplibre.qml" line="1024"/>
         <source>Major Tsunami Warning</source>
         <translation type="unfinished">大津波警報</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="618"/>
-        <location filename="mapview-maplibre.qml" line="933"/>
+        <location filename="mapview-maplibre.qml" line="622"/>
+        <location filename="mapview-maplibre.qml" line="1024"/>
         <source>Tsunami Warning</source>
         <translation type="unfinished">津波警報</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="638"/>
-        <location filename="mapview-maplibre.qml" line="933"/>
+        <location filename="mapview-maplibre.qml" line="642"/>
+        <location filename="mapview-maplibre.qml" line="1024"/>
         <source>Tsunami Advisory</source>
         <translation type="unfinished">津波注意報</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="664"/>
+        <location filename="mapview-maplibre.qml" line="668"/>
         <source>P Wave</source>
         <translation type="unfinished">P波</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="699"/>
+        <location filename="mapview-maplibre.qml" line="703"/>
         <source>S Wave</source>
         <translation type="unfinished">S波</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="722"/>
+        <location filename="mapview-maplibre.qml" line="726"/>
         <source>Estimated Epicenter</source>
         <translation type="unfinished">推定震央</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="762"/>
+        <location filename="mapview-maplibre.qml" line="800"/>
+        <source>Time←</source>
+        <translation type="unfinished">時刻←</translation>
+    </message>
+    <message>
+        <location filename="mapview-maplibre.qml" line="812"/>
+        <source>→Distance</source>
+        <translation type="unfinished">→距離</translation>
+    </message>
+    <message>
+        <location filename="mapview-maplibre.qml" line="853"/>
         <source>S Wave arriving in…</source>
         <translation type="unfinished">S波到達まで…</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="821"/>
+        <location filename="mapview-maplibre.qml" line="912"/>
         <source>Enter Time:</source>
         <translation type="unfinished">時間を入力：</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="831"/>
+        <location filename="mapview-maplibre.qml" line="922"/>
         <source>&amp;OK</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="838"/>
+        <location filename="mapview-maplibre.qml" line="929"/>
         <source>&amp;Cancel</source>
         <translation type="unfinished">キャンセル(&amp;C)</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="842"/>
+        <location filename="mapview-maplibre.qml" line="933"/>
         <source>&amp;Reset</source>
         <translation type="unfinished">リセット(&amp;R)</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1191"/>
+        <location filename="mapview-maplibre.qml" line="1278"/>
         <source>NIED Max Shindo</source>
         <translation type="unfinished">NIED最大震度</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1241"/>
+        <location filename="mapview-maplibre.qml" line="1328"/>
         <source>&amp;Lock View</source>
         <translation type="unfinished">ビューをロック(&amp;L)</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1245"/>
+        <location filename="mapview-maplibre.qml" line="1332"/>
         <source>Prevent the program from getting stuck.</source>
         <translation type="unfinished">プログラムがフリーズするのを防ぐ。</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1254"/>
+        <location filename="mapview-maplibre.qml" line="1341"/>
         <source>&amp;No Animation</source>
         <translation type="unfinished">アニメーションを無効(&amp;N)</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1258"/>
+        <location filename="mapview-maplibre.qml" line="1345"/>
         <source>May relieve the program getting stuck.</source>
         <translation type="unfinished">プログラムがフリーズするのを緩和するかもしれない。</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1267"/>
+        <location filename="mapview-maplibre.qml" line="1354"/>
         <source>&amp;Old EEW Head</source>
         <translation type="unfinished">以前のEEWバナー(&amp;O)</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1276"/>
+        <location filename="mapview-maplibre.qml" line="1363"/>
         <source>Show &amp;NIED Stations</source>
         <translation type="unfinished">NIED観測点を表示(&amp;N)</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1292"/>
+        <location filename="mapview-maplibre.qml" line="1379"/>
         <source>Show NIED &amp;Counter</source>
         <translation type="unfinished">震度カウンターを表示(&amp;C)</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1301"/>
+        <location filename="mapview-maplibre.qml" line="1388"/>
         <source>Show NIED Intensity &amp;Flow</source>
         <translation type="unfinished">震度フローチャートを表示(&amp;F)</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1311"/>
+        <location filename="mapview-maplibre.qml" line="1398"/>
         <source>&amp;Estimate Epicenter</source>
         <translation type="unfinished">震央推定(&amp;E)</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1315"/>
+        <location filename="mapview-maplibre.qml" line="1402"/>
         <source>Low precision.</source>
         <translation type="unfinished">低精度。</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1321"/>
+        <location filename="mapview-maplibre.qml" line="1413"/>
+        <source>&amp;Mark Shaking Detected Stations</source>
+        <translation type="unfinished">揺れ検知観測点を表示(&amp;M)</translation>
+    </message>
+    <message>
+        <location filename="mapview-maplibre.qml" line="1423"/>
+        <source>Show Epicenter Estimation &amp;Graph</source>
+        <translation type="unfinished">震源推定のグラフを表示(&amp;G)</translation>
+    </message>
+    <message>
+        <location filename="mapview-maplibre.qml" line="1429"/>
         <source>NIED Station &amp;Playback</source>
         <translation type="unfinished">NIED観測点プレイバック(&amp;P)</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1327"/>
+        <location filename="mapview-maplibre.qml" line="1435"/>
         <source>&amp;Receive Tsunami Warning</source>
         <translation type="unfinished">津波警報・注意報受信(&amp;R)</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1336"/>
+        <location filename="mapview-maplibre.qml" line="1444"/>
         <source>&amp;Help</source>
         <translation type="unfinished">ヘルプ(&amp;H)</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1575"/>
+        <location filename="mapview-maplibre.qml" line="1557"/>
         <source>Lat←</source>
         <translation type="unfinished">緯度←</translation>
     </message>
     <message>
-        <location filename="mapview-maplibre.qml" line="1587"/>
+        <location filename="mapview-maplibre.qml" line="1569"/>
         <source>→Time</source>
         <translation type="unfinished">→時刻</translation>
     </message>
